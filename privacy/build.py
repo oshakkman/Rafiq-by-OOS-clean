@@ -29,7 +29,7 @@ section ul{margin:0;padding-inline-start:18px}
 """
 T={
 'en':dict(dir='ltr',lang='en',title='RAFIQ by OOS — Privacy policy',home='../guide/',other='ar.html',olang='ar',oname='العربية',open='Open the app',
- h1='Privacy policy',meta='RAFIQ by OOS · Last updated 22 December 2026',
+ h1='Privacy policy',meta='RAFIQ by OOS · Last updated 23 December 2026',
  sum=[('Stays on your phone','Your numbers are saved only in this app on your phone.'),('Nothing is sent','No account, no server, no tracking, no ads.'),('You are in control','Back up, export or delete everything yourself.')],
  secs=[('What RAFIQ stores','<p>Cash, salary, payday (if you give one), bills, debts, regular costs and the payments you log. It is kept in your phone’s browser storage for this app only.</p>'),
   ('What RAFIQ sends','<p>Nothing. RAFIQ has no account, no server, no analytics and no ads. A lock inside the app blocks it from contacting any other server.</p>'),
@@ -38,9 +38,9 @@ T={
   ('Things you control','<ul><li><b>Backups:</b> a backup file is made on your phone. You choose where to keep it. With a password, nobody can read the file without it, and nobody can recover a lost password.</li><li><b>App lock and hidden amounts:</b> a code keeps out someone holding your open phone. It does not encrypt the numbers; your phone’s own passcode protects them.</li><li><b>AI prompt:</b> RAFIQ can write a question for an AI tool. Nothing leaves your phone unless you copy and paste it.</li><li><b>Deleting:</b> My data → Start over, or remove the app and clear Safari data for this site.</li></ul>'),
   ('Children','<p>RAFIQ is made for adults managing their own money.</p>'),
   ('Not financial advice','<p>RAFIQ helps you plan. It does not give financial, legal or tax advice.</p>'),
-  ('Contact','<p>OOS — Order of Systems.</p>')]),
+  ('Contact','<p>RAFIQ by OOS. Write to us with the <a href="https://oshakkman.github.io/#start">contact form</a> on the OOS website. Please do not send your money figures. What you write in that form is sent to OOS; it is separate from the app.</p>')]),
 'ar':dict(dir='rtl',lang='ar',title='RAFIQ by OOS — سياسة الخصوصية',home='../guide/ar.html',other='./',olang='en',oname='English',open='افتحوا التطبيق',
- h1='سياسة الخصوصية',meta='RAFIQ by OOS · آخر تحديث 22 كانون الأول 2026',
+ h1='سياسة الخصوصية',meta='RAFIQ by OOS · آخر تحديث 23 كانون الأول 2026',
  sum=[('على تلفونكم','أرقامكم محفوظة بس جوّا التطبيق على تلفونكم.'),('ما بينبعث شي','لا حساب، لا سيرفر، لا تتبّع، لا إعلانات.'),('القرار إلكم','بتحفظوا نسخة، أو بتمسحوا كل شي بإيدكم.')],
  secs=[('شو بيحفظ RAFIQ','<p>المصاري اللي معكم، الراتب ويوم نزوله (إذا حطيتوه)، الفواتير، الديون، المصاريف الثابتة والدفعات اللي بتسجّلوها. كلها بذاكرة المتصفح على تلفونكم، لهالتطبيق بس.</p>'),
   ('شو بيبعث RAFIQ','<p>ولا شي. ما في حساب، ولا سيرفر، ولا إحصائيات، ولا إعلانات. وفي قفل جوّا التطبيق بيمنعه يتواصل مع أي سيرفر ثاني.</p>'),
@@ -49,7 +49,7 @@ T={
   ('أشياء بإيدكم','<ul><li><b>النسخة الاحتياطية:</b> بتنعمل على تلفونكم، وإنتو بتقرروا وين تحفظوها. مع كلمة سر، ما حدا بيقدر يقرأ الملف بدونها، وإذا ضاعت ما حدا بيقدر يرجّعها.</li><li><b>قفل التطبيق وإخفاء المبالغ:</b> الرمز بيمنع أي حدا ماسك تلفونكم وهو مفتوح. بس ما بيشفّر الأرقام، اللي بيحميها رمز التلفون نفسه.</li><li><b>سؤال الذكاء الاصطناعي:</b> RAFIQ بيجهّز سؤال، وما بيطلع من تلفونكم إلا إذا نسختوه ولصقتوه بإيدكم.</li><li><b>المسح:</b> My data ← Start over، أو احذفوا التطبيق وامسحوا بيانات Safari لهالموقع.</li></ul>'),
   ('الأطفال','<p>RAFIQ معمول للكبار اللي بديروا مصاريهم.</p>'),
   ('مش نصيحة مالية','<p>RAFIQ بيساعدكم تخططوا، وما بيعطي نصيحة مالية أو قانونية أو ضريبية.</p>'),
-  ('تواصل','<p>OOS — Order of Systems.</p>')])}
+  ('تواصل','<p>RAFIQ by OOS. احكوا معنا من <a href="https://oshakkman.github.io/ar/#talk">نموذج التواصل</a> على موقع OOS. لو سمحتوا ما تبعثوا أرقام مصاريكم. اللي بتكتبوه بالنموذج بيوصل لـ OOS، وهو منفصل عن التطبيق.</p>')])}
 def page(k):
     t=T[k]
     redirect="if(s==='ar'||(!s&&/^ar/i.test(navigator.language||'')))location.replace('ar.html');" if k=='en' else ""
