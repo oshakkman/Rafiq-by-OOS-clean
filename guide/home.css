@@ -294,3 +294,29 @@ html.vlock{overflow:hidden}
   .cue svg,.dotl,.stage.sway .ph3,.tryb,.vbig .vp,.snd{animation:none}
   .tapfx.go,.tapfx.go .fg,.pdfw.nudge .fg{animation:none;opacity:0}
 }
+
+/* ---------- calm layer: a quieter, more grown-up guide ----------
+   One still phone, no tilt, no pointing finger, smaller type, more air. */
+h1{font-size:clamp(34px,4.6vw,60px)!important;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.4vw,44px)!important;letter-spacing:-.02em}
+.kick{opacity:.72}
+.feats{gap:0!important}
+.feats li{border:0!important;padding-inline:0 28px!important}
+.feats .ic{display:none!important}
+.fan.calm{display:grid;place-items:center}
+.fan.calm .ph{position:relative!important;inset:auto!important;transform:none!important;rotate:none!important;translate:none!important;opacity:1!important;width:min(250px,56vw)!important;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)!important;animation:none!important}
+.fan.calm .glow{display:none}
+.ph3{transform:none!important;transition:none!important}
+.stage .shadow{opacity:.5}
+.tryb{animation:none!important}.tryb .dotl{animation:none!important}
+.tab .fill{display:none!important}
+.tabs{background:none!important;border-radius:0!important;border-bottom:1px solid rgba(17,18,20,.14);gap:22px!important;padding:0!important}
+.tab{background:none!important;border-radius:0!important;padding:10px 0!important;box-shadow:none!important;border-bottom:2px solid transparent!important;margin-bottom:-1px}
+.tab[aria-selected=true]{border-bottom-color:currentColor!important;color:inherit!important}
+.pdf{box-shadow:none!important;border:1px solid rgba(17,18,20,.16)!important}
+.cue svg{animation:none!important}
+.rv{transition-duration:.6s!important}
+.vbig{transform:scale(.72)}
+.vbig .vp{animation:none!important}
+.s3{background:var(--ink)!important}
+@media (max-width:600px){h1{font-size:clamp(28px,8.4vw,40px)!important}h2{font-size:clamp(24px,7vw,34px)!important}}

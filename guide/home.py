@@ -151,7 +151,7 @@ def page(t):
       <p class="kick rv" style="--d:2">{t['kick']}</p>
       <ul class="feats">{feats}</ul>
     </div>
-    <div class="fan" aria-hidden="true"><i class="glow"></i>{ph('plan', 'f1')}{ph('today', 'f2')}{ph('coach', 'f3')}</div>
+    <div class="fan calm" aria-hidden="true">{ph('today', 'f2')}</div>
     <a class="cue" href="#get" aria-label="{t['more']}"><span>{ICON['down']}</span></a>
   </div>
 </section>
@@ -163,11 +163,10 @@ def page(t):
       <h2 class="rv" style="--d:1">{dot(t['h2'])}</h2>
       <div class="tabs rv" style="--d:2" role="tablist">{tabs}</div>
       <div class="descs rv" style="--d:3">{descs}</div>
-      <p class="pdfw rv" style="--d:4"><a class="pdf" href="{pdf}?v={pdfv}" download><span class="ic">{ICON['pdf']}</span><span class="pt"><b>{t['pdf']}</b><small>{t['pdfS']}</small></span></a><span class="ask" aria-hidden="true">{t['pdfAsk']}</span>{FINGER}</p>
+      <p class="pdfw rv" style="--d:4"><a class="pdf" href="{pdf}?v={pdfv}" download><span class="ic">{ICON['pdf']}</span><span class="pt"><b>{t['pdf']}</b><small>{t['pdfS']}</small></span></a></p>
     </div>
     <div class="stage rv" style="--d:1">
       <div class="ph3" role="button" tabindex="0" aria-label="{t['live']}"><div class="scrn">{screens}</div><span class="tryb" aria-hidden="true"><span class="dotl"></span>{t['badge']}</span></div>
-      <span class="tapfx" aria-hidden="true"><i class="rp"></i>{FINGER}</span>
       <div class="shadow" aria-hidden="true"></div>
     </div>
   </div>

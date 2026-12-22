@@ -71,7 +71,7 @@
 
   /* tilt with the mouse */
   var tr = 0;
-  stage.addEventListener('pointermove', function (e) {
+  if (false) stage.addEventListener('pointermove', function (e) { /* tilt turned off: calmer page */
     if (e.pointerType !== 'mouse' || timer) return;
     var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
     cancelAnimationFrame(tr);
@@ -92,7 +92,7 @@
   ph.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
 
   /* on arrival: the screens play by themselves and the finger shows the phone can be tapped */
-  once(stage, 0.5, function () { tapHint(); if (!RM) setTimeout(runAuto, 600); });
+  /* calmer page: screens change only when the visitor picks a tab or swipes */
 
   /* ---------- the real app with sample numbers, over the whole screen, tour starting by itself ---------- */
   var sheet = d.querySelector('.sheet'), closeBtn = sheet.querySelector('.lx'), lvbox = sheet.querySelector('.lvbox');
@@ -224,7 +224,7 @@
   /* pop up once per visit when the last section settles into view */
   var sec = d.getElementById('start'), seen = false;
   try { seen = sessionStorage.getItem('rafiq.vid') === '1'; } catch (e) {}
-  if (!seen && !RM && sec && 'IntersectionObserver' in window) {
+  if (false && !seen && !RM && sec && 'IntersectionObserver' in window) { /* no pop-up: the video plays only when asked */
     var t = null, o = new IntersectionObserver(function (es) {
       var e = es[0];
       if (e.intersectionRatio > 0.75) {
