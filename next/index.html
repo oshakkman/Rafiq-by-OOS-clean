@@ -291,6 +291,29 @@ input,textarea,pre,.prompt{-webkit-user-select:text;user-select:text}
 #tHole{position:fixed;z-index:150;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.66);pointer-events:none;transition:all .35s var(--ease)}
 #tBlock{position:fixed;inset:0;z-index:149}
 
+/* Arabic: right to left, joined letters, Arabic fonts */
+@font-face{font-family:'Alexandria';font-weight:100 900;font-display:swap;src:url(fonts/alexandria-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Readex Arabic';font-weight:160 700;font-display:swap;src:url(fonts/readex-pro-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+html[lang=ar] body{font-family:'Readex Pro','Readex Arabic',-apple-system,system-ui,sans-serif}
+html[lang=ar] :is(.u,.card h3,.lbl,.heroLbl,.sheetHead h2,.welcome h1,summary,.gb b.h,.big,.amt,.v){font-family:'Unbounded','Alexandria','Readex Arabic',sans-serif;letter-spacing:0}
+html[lang=ar] details.fold>summary{font-family:'Unbounded','Alexandria',sans-serif;letter-spacing:0}
+html[lang=ar] .welcome h1{line-height:1.35}
+html[lang=ar] .gb{letter-spacing:0}
+[dir=rtl] .word,[dir=rtl] .keys,[dir=rtl] .chart,[dir=rtl] #dchart svg,[dir=rtl] .gauge svg,[dir=rtl] pre.prompt,[dir=rtl] #lock h1{direction:ltr}
+[dir=rtl] pre.prompt{text-align:left}[dir=rtl] .tip{direction:rtl}
+[dir=rtl] :is(.num,.amt){unicode-bidi:plaintext}[dir=rtl] .kv .num{text-align:left}
+[dir=rtl] .heroLbl{text-align:left}
+[dir=rtl] .foot .tag,[dir=rtl] .gb .k{direction:ltr}[dir=rtl] .gb .k,[dir=rtl] #lock h1{text-align:right}
+[dir=rtl] .list .t b{white-space:normal}[dir=rtl] textarea{unicode-bidi:plaintext}
+[dir=rtl] .band>div+div{border-left:0;border-right:1px solid var(--line)}
+[dir=rtl] .flame{padding-left:0;padding-right:6px}
+[dir=rtl] details.fold>summary::after{margin-right:0;margin-left:4px}
+[dir=rtl] .chev{transform:rotate(-135deg);margin:0 0 0 4px}
+[dir=rtl] .amtShow small{margin:0 6px 0 0}
+[dir=rtl] .toggle{direction:ltr}
+[dir=rtl] .gb .go{margin-left:0;margin-right:auto}
+[dir=rtl] [data-act=wback] svg{transform:scaleX(-1)}
+[dir=rtl] .card ol{padding-left:0!important;padding-right:18px}
 #lock{position:fixed;inset:0;z-index:200;background:var(--page);display:grid;place-items:center;padding:24px}
 #lock form{width:100%;max-width:320px}#lock h1{font-size:34px;margin:0 0 18px}#lock .inp{text-align:center;font-size:24px;letter-spacing:.4em}
 html.veil body{visibility:hidden}
@@ -308,8 +331,9 @@ html.veil body{visibility:hidden}
 <div class="scrim hidden" id="scrim"></div>
 <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="ar.js"></script>
 <script>
-const VERSION='2026.12.22-2';
+const VERSION='2026.12.22-3';
 'use strict';
 /* ===== RAFIQ core: storage, dates, numbers, money rules =====
    Keys: rafiq.v7 (data), rafiq.meta7 (UI state), rafiq.theme
@@ -320,6 +344,41 @@ const CATS=['Food','Transport','Shopping','Fun','Health','Family','Other'];
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FRESH={cash:3,salary:35,debt:35,bill:90,regular:90};
+
+/* ---- language ----
+   index.html is written in English. In Arabic, tr() swaps each sentence using ar.js as it reaches the screen.
+   U() marks the user's own words so they are never translated. */
+const GKEY='rafiq.lang.app',FSI='\u2068',LRI='\u2066',PDI='\u2069';
+function pickLang(){const q=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(q)return q;if(DEMO)return 'en';
+  try{const v=localStorage.getItem(GKEY);if(v)return v;if(localStorage.getItem(KEY))return 'en';return localStorage.getItem('rafiq.lang')||(/^ar/i.test(navigator.language||'')?'ar':'en')}catch(e){return 'en'}}
+const AR=pickLang()==='ar'&&!!window.RAFIQ_AR;let RAW=false;
+if(AR){document.documentElement.lang='ar';document.documentElement.dir='rtl'}
+const U=x=>AR&&!RAW&&x?FSI+x+PDI:x;
+const TR_MISS=new Set();
+const tr=(()=>{if(!AR)return x=>x;
+  const D=new Map(),P=[],MONS={Jan:'كانون الثاني',Feb:'شباط',Mar:'آذار',Apr:'نيسان',May:'أيار',Jun:'حزيران',Jul:'تموز',Aug:'آب',Sep:'أيلول',Oct:'تشرين الأول',Nov:'تشرين الثاني',Dec:'كانون الأول'};
+  for(const [k,v] of Object.entries(window.RAFIQ_AR)){if(!k.includes('{}')){D.set(k,v);continue}
+    P.push({n:k.replace(/\{\}/g,'').length,v,re:new RegExp('^'+k.split('{}').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.+?)')+'$')})}
+  P.sort((a,b)=>b.n-a.n);
+  const latin=/[A-Za-z]/;
+  const go=x=>{if(!latin.test(x))return x;if(D.has(x))return D.get(x);
+    let m=x.match(/^(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat) )?(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/);if(m)return (m[1]?D.get(m[1])+' ':'')+m[2]+' '+MONS[m[3]];
+    m=x.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/);if(m)return MONS[m[1]]+' '+m[2];
+    if(x.includes(' · '))return x.split(' · ').map(go).join(' · ');
+    const parts=x.replace(/([.?!])\s+(?=[A-Z0-9“"\uE000])/g,'$1\u0001').split('\u0001');if(parts.length>1)return parts.map(go).join(' ');
+    for(const q of P){m=x.match(q.re);if(m){let i=0;return q.v.replace(/\{(\d?)\}/g,(_,n)=>go(m[n?+n:++i]))}}
+    if(x.includes(', '))return x.split(', ').map(go).join('، ');
+    if(!/^(RAFIQ( by OOS)?|rafiq|OOS|English|engineering change|v?[\d.]+-\d+|[\d/:, ]+[AP]M|iPhone|iPad|Android|\d{4}-\d\d)$/.test(x))TR_MISS.add(x);return x};
+  return text=>{const x=String(text);if(!latin.test(x))return x==='?'?'؟':x;
+    const keep=[],t=x.replace(/[\u2066\u2068][^\u2069]*\u2069/g,w=>'\uE000'+String.fromCharCode(0xE100+keep.push(w)-1));
+    if(!latin.test(t)||/[\u0600-\u06FF]/.test(t))return x;
+    const core=t.trim();return (t.match(/^\s*/)[0]+go(core)+t.match(/\s*$/)[0]).replace(/\uE000([\uE100-\uF8FF])/g,(_,c)=>keep[c.charCodeAt(0)-0xE100])}})();
+if(AR){const ATT=['placeholder','aria-label','title'];
+  const text=n=>{const e=n.parentElement;if(!e||e.closest('pre,script,style,textarea'))return;let v=tr(n.nodeValue);if(v!==n.nodeValue){if(e.namespaceURI.endsWith('svg'))v='\u2067'+v+PDI;n.nodeValue=v}};
+  const walk=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1)return;
+    const w=document.createTreeWalker(n,5);for(let c=n;c;c=w.nextNode()){if(c.nodeType===3)text(c);else for(const a of ATT)if(c.hasAttribute(a)){const o=c.getAttribute(a),v=tr(o);if(v!==o)c.setAttribute(a,v)}}};
+  walk(document.body);
+  new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')text(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 
 /* ---- numbers ---- */
 function normDigits(s){
@@ -339,8 +398,9 @@ function num(s){
 const r2=x=>Math.round((+x||0)*100)/100;
 const fl1=x=>Math.floor((+x||0)*10+1e-9)/10;
 let HIDE=false;try{HIDE=localStorage.getItem(HKEY)==='1'}catch(e){}
-function plain(fn){const h=HIDE;HIDE=false;try{return fn()}finally{HIDE=h}} /* real figures even while amounts are hidden */
-function fmt(x,d=2){const v=+x||0;if(HIDE)return '•••';return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function plain(fn,raw){const h=HIDE,w=RAW;HIDE=false;RAW=!!raw;try{return fn()}finally{HIDE=h;RAW=w}} /* real figures even while amounts are hidden */
+function fmt(x,d=2){const v=+x||0;if(HIDE)return '•••';const o=v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});return AR&&!RAW?LRI+o+PDI:o}
+const signed=v=>v<0?(AR?LRI:'')+'− '+fmt(-v)+(AR?PDI:''):fmt(v);
 function fmtS(x){const v=Math.abs(+x||0);return v>=1000?fmt(Math.round(v),0):fmt(v,v>=100?0:2)} /* short */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -538,8 +598,8 @@ function forecast(M,mode,H){
   for(let i=0;i<=H;i++){const d=addDays(T,i),ev=[];
     if(payDates(d,d).length&&(i>0||M.payToday)&&payOpen(d)){c+=+P.salary||0;ev.push('payday')}
     if(!M.flex&&M.payLate&&d===M.nextPay&&M.nextPay<M.nextFixed){c+=+P.salary||0;ev.push('payday')} /* late pay: assumed to land within the week */
-    for(const b of S.bills)for(const o of billOcc(b,i===0?M.lastPay:d,d))if(!S.paid['b:'+b.id+':'+o]){c-=+b.amount||0;ev.push(b.name)}
-    for(const x of S.debts)for(const o of debtOcc(x,i===0?M.lastPay:d,d))if(!S.paid['d:'+x.id+':'+o]&&debtBal(x)>0){c-=Math.min(+x.payment||0,debtBal(x));ev.push(x.name)}
+    for(const b of S.bills)for(const o of billOcc(b,i===0?M.lastPay:d,d))if(!S.paid['b:'+b.id+':'+o]){c-=+b.amount||0;ev.push(U(b.name))}
+    for(const x of S.debts)for(const o of debtOcc(x,i===0?M.lastPay:d,d))if(!S.paid['d:'+x.id+':'+o]&&debtBal(x)>0){c-=Math.min(+x.payment||0,debtBal(x));ev.push(U(x.name))}
     c-=i<M.days?reg:M.regPerDay;c-=i===0?Math.max(0,daySpend-M.pocketToday):daySpend;
     pts.push({d,c:r2(c),ev});
   }
@@ -568,9 +628,9 @@ function freshItems(){
   const it=[];const V=META.verified;
   it.push({key:'cash',label:'Cash now',val:S.cash?fmt(cashNow())+' JOD':'not set',ts:Math.max(S.cash?S.cash.ts:0,V.cash||0),lim:FRESH.cash,kind:'cash'});
   it.push({key:'salary',label:'Salary and payday',val:fmt(S.profile.salary)+' JOD · '+(isFlex()?'date not fixed':'day '+S.profile.payday),ts:Math.max(S.profile.u||0,V.salary||0),lim:FRESH.salary,kind:'salary'});
-  for(const d of S.debts)it.push({key:'debt:'+d.id,label:d.name,val:fmt(debtBal(d))+' JOD owed',ts:Math.max(d.u||0,V['debt:'+d.id]||0),lim:FRESH.debt,kind:'debt',id:d.id});
-  for(const b of S.bills)it.push({key:'bill:'+b.id,label:b.name,val:fmt(b.amount)+' JOD · '+b.repeat,ts:Math.max(b.u||0,V['bill:'+b.id]||0),lim:FRESH.bill,kind:'bill',id:b.id});
-  for(const r of S.regular)it.push({key:'reg:'+r.id,label:r.name,val:fmt(r.amount)+' JOD a '+r.per,ts:Math.max(r.u||0,V['reg:'+r.id]||0),lim:FRESH.regular,kind:'regular',id:r.id});
+  for(const d of S.debts)it.push({key:'debt:'+d.id,label:U(d.name),val:fmt(debtBal(d))+' JOD owed',ts:Math.max(d.u||0,V['debt:'+d.id]||0),lim:FRESH.debt,kind:'debt',id:d.id});
+  for(const b of S.bills)it.push({key:'bill:'+b.id,label:U(b.name),val:fmt(b.amount)+' JOD · '+b.repeat,ts:Math.max(b.u||0,V['bill:'+b.id]||0),lim:FRESH.bill,kind:'bill',id:b.id});
+  for(const r of S.regular)it.push({key:'reg:'+r.id,label:U(r.name),val:fmt(r.amount)+' JOD a '+r.per,ts:Math.max(r.u||0,V['reg:'+r.id]||0),lim:FRESH.regular,kind:'regular',id:r.id});
   for(const x of it){const a=ageDays(x.ts);x.state=a<=x.lim?'ok':a<=x.lim*2?'old':'no';x.age=a}
   return it;
 }
@@ -622,16 +682,16 @@ function tips(M){
   if(over>=3)out.push({lvl:'tight',t:'You went over on '+over+' of the last 7 days.',a:'Try a fixed plan for the costliest day.'});
   if(unl>=3)out.push({lvl:'tight',t:unl+' of the last 7 days have no log.',a:'Tap "Nothing" on days you spend nothing. It keeps the numbers honest.'});
   const soon=M.due.filter(x=>x.kind==='bill'&&diff(x.date,T)<=3);
-  if(soon.length)out.push({lvl:'info',t:soon.length+' bill'+(soon.length>1?'s':'')+' due in 3 days.',a:soon.map(x=>x.name+' '+fmt(x.amount)).join(', ')});
+  if(soon.length)out.push({lvl:'info',t:soon.length+' bill'+(soon.length>1?'s':'')+' due in 3 days.',a:soon.map(x=>U(x.name)+' '+fmt(x.amount)).join(', ')});
   const h=health(M);if(h.ratio>0.5)out.push({lvl:'tight',t:'Debt payments are '+Math.round(h.ratio*100)+'% of salary.',a:'Above 50% leaves little room. Clear the highest-rate debt first.'});
   const live=S.debts.filter(d=>debtBal(d)>0).sort((a,b)=>b.rate-a.rate);
-  if(live.length>1)out.push({lvl:'info',t:'Pay '+live[0].name+' first.',a:'It has the highest rate ('+live[0].rate+'%). Extra money there saves the most.'});
-  const od=S.commitments.filter(c=>!c.done&&c.due&&c.due<T);if(od.length)out.push({lvl:'tight',t:od.length+' promise'+(od.length>1?'s are':' is')+' overdue.',a:od.map(c=>c.text).join(', ')});
+  if(live.length>1)out.push({lvl:'info',t:'Pay '+U(live[0].name)+' first.',a:'It has the highest rate ('+live[0].rate+'%). Extra money there saves the most.'});
+  const od=S.commitments.filter(c=>!c.done&&c.due&&c.due<T);if(od.length)out.push({lvl:'tight',t:od.length+' promise'+(od.length>1?'s are':' is')+' overdue.',a:od.map(c=>U(c.text)).join(', ')});
   const ca=ageDays(Math.max(S.cash?S.cash.ts:0,META.verified.cash||0));if(ca>3)out.push({lvl:'tight',t:'Cash was checked '+(isFinite(ca)?Math.floor(ca)+' days ago':'never')+'.',a:'Check your bank balance and confirm it.'});
   for(const d of S.debts){if(debtBal(d)<=0)continue;const last=S.txns.filter(t=>t.type==='debt'&&t.debtId===d.id).sort((a,b)=>b.ts-a.ts)[0];
-    if(!(+d.payment>0))out.push({lvl:'tight',t:d.name+' has no monthly payment.',a:'Add one so RAFIQ can plan for it.'});
-    else if(META.setupDay&&diff(T,META.setupDay)>35&&(!last||ageDays(last.ts)>35))out.push({lvl:'tight',t:'No payment recorded for '+d.name+' in 35 days.',a:'Record it so the balance stays right.'})}
-  for(const j of M.jars)if(j.share>0)out.push({lvl:'info',t:'Put '+fmt(j.share)+' aside for '+j.name+'.',a:'Due '+nice(j.due)+'. Split over '+j.salaries+' salar'+(j.salaries>1?'ies':'y')+'.'});
+    if(!(+d.payment>0))out.push({lvl:'tight',t:U(d.name)+' has no monthly payment.',a:'Add one so RAFIQ can plan for it.'});
+    else if(META.setupDay&&diff(T,META.setupDay)>35&&(!last||ageDays(last.ts)>35))out.push({lvl:'tight',t:'No payment recorded for '+U(d.name)+' in 35 days.',a:'Record it so the balance stays right.'})}
+  for(const j of M.jars)if(j.share>0)out.push({lvl:'info',t:'Put '+fmt(j.share)+' aside for '+U(j.name)+'.',a:'Due '+nice(j.due)+'. Split over '+j.salaries+' salar'+(j.salaries>1?'ies':'y')+'.'});
   if(ageDays(META.lastBackup)>7)out.push({lvl:'tight',t:'Last backup: '+ago(META.lastBackup)+'.',a:'Save a backup file. If the phone is lost, so is the data.'});
   if(M.spare>0)out.push({lvl:'good',t:fmt(M.spare)+' JOD is above your daily limit.',a:'Use it for a debt or a big bill.'});
   const anyRem=['log','cash','backup','bills','payday'].some(k=>R[k].on);if(!anyRem)out.push({lvl:'info',t:'All reminders are off.',a:'Turn some on in My data, then make your iPhone alerts.'});
@@ -645,10 +705,10 @@ function steps(M){
   out.push({id:'cash',t:'Confirm your cash',s:S.cash?'Last checked '+ago(Math.max(S.cash.ts,META.verified.cash||0)):'Not set',done:ca<1&&pd(ymd(new Date(Math.max(S.cash?S.cash.ts:0,META.verified.cash||0))))>=pd(T)});
   out.push({id:'log',t:'Log today\'s spending',s:META.noSpend[T]?'You said nothing today':M.pocketToday>0?fmt(M.pocketToday)+' JOD logged':'Or tap "Nothing"',done:logged(T)});
   const rk=[];
-  const od=M.due.find(x=>x.overdue);if(od)rk.push({id:'overdue',t:'Did you pay '+od.name+'?',s:'Was due '+nice(od.date)+' · '+fmt(od.amount)+' JOD',ref:od});
+  const od=M.due.find(x=>x.overdue);if(od)rk.push({id:'overdue',t:'Did you pay '+U(od.name)+'?',s:'Was due '+nice(od.date)+' · '+fmt(od.amount)+' JOD',ref:od});
   if(M.payToday||M.payLate)rk.push({id:'salary',t:'Record your salary',s:M.payToday?'Today is payday':'It was expected '+nice(M.expected,true),ref:null});
-  const j=M.jars.find(x=>x.share>0);if(j)rk.push({id:'jar',t:'Put '+fmt(j.share)+' aside for '+j.name,s:'Due '+nice(j.due),ref:j});
-  const md=M.due.find(x=>x.kind==='debt'&&x.overdue);if(md&&md!==od)rk.push({id:'debtpay',t:'Add the '+md.name+' payment',s:fmt(md.amount)+' JOD was due '+nice(md.date),ref:md});
+  const j=M.jars.find(x=>x.share>0);if(j)rk.push({id:'jar',t:'Put '+fmt(j.share)+' aside for '+U(j.name),s:'Due '+nice(j.due),ref:j});
+  const md=M.due.find(x=>x.kind==='debt'&&x.overdue);if(md&&md!==od)rk.push({id:'debtpay',t:'Add the '+U(md.name)+' payment',s:fmt(md.amount)+' JOD was due '+nice(md.date),ref:md});
   if(M.standing==='tight'&&M.pace)rk.push({id:'slow',t:'Keep to '+fmt(M.shown)+' a day',s:'Your pace is '+fmt(M.pace)+'. Spend '+fmt(Math.max(0,M.pace-M.shown))+' less a day.'});
   if(M.spare>0)rk.push({id:'spare',t:'Use '+fmt(M.spare)+' spare JOD',s:'Pay extra on a debt or a big bill'});
   out.push(...rk.slice(0,3));
@@ -788,13 +848,13 @@ function weekCard(T){
   const t=pd(T),sun=addDays(T,-t.getDay());let streak=0;
   for(let i=logged(T)?0:1;i<400;i++){if(logged(addDays(T,-i)))streak++;else break}
   let d='';for(let i=0;i<7;i++){const day=addDays(sun,i);const c=['day'];if(day===T)c.push('today');if(day>T)c.push('future');if(day<=T&&logged(day))c.push('on');
-    d+='<div class="'+c.join(' ')+'"><span>'+'SMTWTFS'[i]+'</span><div class="circ"></div></div>'}
+    d+='<div class="'+c.join(' ')+'"><span>'+(AR?'حنثرخجس':'SMTWTFS')[i]+'</span><div class="circ"></div></div>'}
   return '<section class="card"><div class="rowh" style="margin-bottom:12px"><h3>this week<span class="dotend">.</span></h3><span class="tiny muted">gold = day logged</span></div><div class="week"><div class="days">'+d+'</div><div class="flame" title="Days logged in a row">'+IC.flame+cu(streak,0,'streak')+'</div></div></section>';
 }
 function headsUp(M){
   const T=M.today,R=META.reminders,out=[],soonN=Math.max(R.bills.before||0,3);
-  for(const x of M.due){const n=diff(x.date,T);if(x.overdue)out.push({c:'no',t:x.name+' was due '+nice(x.date),s:fmt(x.amount)+' JOD · tap Paid in Plan if done'});
-    else if(n<=soonN)out.push({c:'old',t:x.name+(n===0?' is due today':n===1?' is due tomorrow':' is due in '+n+' days'),s:fmt(x.amount)+' JOD · '+nice(x.date,true)})}
+  for(const x of M.due){const n=diff(x.date,T);if(x.overdue)out.push({c:'no',t:U(x.name)+' was due '+nice(x.date),s:fmt(x.amount)+' JOD · tap Paid in Plan if done'});
+    else if(n<=soonN)out.push({c:'old',t:U(x.name)+(n===0?' is due today':n===1?' is due tomorrow':' is due in '+n+' days'),s:fmt(x.amount)+' JOD · '+nice(x.date,true)})}
   const pn=diff(M.nextPay,T);if(M.payToday)out.push({c:'ok',t:'Payday today',s:'Record your salary when it arrives'});else if(M.payLate)out.push({c:'old',t:'Your pay was expected '+nice(M.expected,true),s:'Tell RAFIQ when it lands'});else if(pn===1)out.push({c:'ok',t:'Payday tomorrow',s:nice(M.nextPay,true)});
   if(R.backup.on&&pd(T).getDay()===+R.backup.day&&ageDays(META.lastBackup)>0.5)out.push({c:'old',t:'Backup day',s:'Save a backup file in My data'});
   return out.slice(0,4);
@@ -815,7 +875,7 @@ function stepBtns(s){
 function whyCard(M){
   const rows=[['Cash now',M.cash,''],['Spent today (added back)',M.pocketToday,'+'],['Already set aside',-M.setAside,'−'],['Bills and debts before payday',-M.dueTotal,'−'],['Big-bill share this salary',-M.jarShare,'−'],['Regular costs until payday',-M.regUntil,'−']];
   const mx=Math.max(1,M.cash+M.pocketToday);
-  let g=rows.map(r=>'<span class="'+(r[1]<0?'m':'')+'">'+esc(r[0])+'</span><span class="num">'+(r[1]<0?'− ':'')+fmt(Math.abs(r[1]))+'</span>').join('');
+  let g=rows.map(r=>'<span class="'+(r[1]<0?'m':'')+'">'+esc(r[0])+'</span><span class="num">'+signed(r[1])+'</span>').join('');
   g+='<span class="sum">Free until payday</span><span class="sum num">'+fmt(M.free)+'</span>';
   g+='<span>÷ '+M.days+' day'+(M.days>1?'s':'')+(M.payLate?' planned':' to payday')+'</span><span class="num">'+fmt(M.daily,1)+'</span>';
   if(M.shortfall)g+='<span class="short">Missing to cover your minimum</span><span class="num short">'+fmt(M.shortfall)+'</span>';
@@ -831,7 +891,7 @@ function todayList(T){
    (tx.length?'<ul class="list">'+tx.map(txRow).join('')+'</ul>':'<p class="empty">'+(META.noSpend[T]?'You marked today as no spending.':'Nothing logged yet.')+'</p>')+'</section>';
 }
 function txRow(t){const sign=t.type==='income'?'+':'−';const lab=t.type==='income'?(t.cat||'Money in'):t.type==='debt'?'Debt payment':(t.cat||'Other');
-  return '<li data-act="editTx" data-id="'+t.id+'"><div class="t"><b>'+esc(t.note||lab)+'</b><span>'+esc(lab)+(t.noCash?' · not from cash':t.inCash?' · already in your cash':'')+' · '+nice(t.date)+'</span></div><span class="amt '+(t.type==='income'?'good':'')+'">'+sign+fmt(t.amount)+'</span></li>'}
+  return '<li data-act="editTx" data-id="'+t.id+'"><div class="t"><b>'+esc(/^Salary( \(part\))?$/.test(t.note||'')?t.note:U(t.note)||lab)+'</b><span>'+esc(lab)+(t.noCash?' · not from cash':t.inCash?' · already in your cash':'')+' · '+nice(t.date)+'</span></div><span class="amt '+(t.type==='income'?'good':'')+'">'+sign+fmt(t.amount)+'</span></li>'}
 
 /* ---------- AHEAD ---------- */
 function payAskCard(M){
@@ -871,16 +931,16 @@ function vAhead(M){
   const jarM=M.jars.reduce((s,j)=>s+(j.remaining/j.salaries),0);
   const life=sal-debtM-billM-regM-jarM;
     h+='<section class="card" style="padding-top:8px;padding-bottom:8px"><details class="fold" open style="border:0;margin:0"><summary>salary split</summary><div class="body">'+
-    [['Salary',sal],['Debt payments',-debtM],['Monthly bills',-billM],['Regular costs',-regM],['Big-bill jars',-jarM]].map(r=>'<div class="kv"><span>'+r[0]+'</span><span class="num">'+(r[1]<0?'− ':'')+fmt(Math.abs(r[1]))+'</span></div>').join('')+
+    [['Salary',sal],['Debt payments',-debtM],['Monthly bills',-billM],['Regular costs',-regM],['Big-bill jars',-jarM]].map(r=>'<div class="kv"><span>'+r[0]+'</span><span class="num">'+signed(r[1])+'</span></div>').join('')+
     '<div class="kv" style="border-top:1px solid var(--line);padding-top:8px;font-weight:600"><span style="color:var(--text)">Left for daily life</span><span class="num '+(life<0?'short':'goldc')+'">'+fmt(life)+'</span></div>'+
     '<p class="small muted">About '+fmt(Math.max(0,life)*12/365,1)+' JOD a day across a month.</p></div></details></section>';
-  h+='<section class="card"><h3>coming up<span class="dotend">.</span></h3>'+(ev.length?'<ul class="list">'+ev.slice(0,14).map(e=>'<li><div class="t"><b>'+esc(e.n)+'</b><span class="'+(e.over?'short':'')+'">'+(e.over?(e.k==='pay'?'Not recorded · ':'Overdue · '):'')+nice(e.d,true)+' · '+(e.k==='pay'?'salary':e.k==='debt'?'debt payment':'bill')+'</span></div><span class="amt '+(e.k==='pay'?'good':'')+'">'+(e.k==='pay'?'+':'')+fmt(e.a)+'</span>'+
+  h+='<section class="card"><h3>coming up<span class="dotend">.</span></h3>'+(ev.length?'<ul class="list">'+ev.slice(0,14).map(e=>'<li><div class="t"><b>'+esc(e.k==='pay'?e.n:U(e.n))+'</b><span class="'+(e.over?'short':'')+'">'+(e.over?(e.k==='pay'?'Not recorded · ':'Overdue · '):'')+nice(e.d,true)+' · '+(e.k==='pay'?'salary':e.k==='debt'?'debt payment':'bill')+'</span></div><span class="amt '+(e.k==='pay'?'good':'')+'">'+(e.k==='pay'?'+':'')+fmt(e.a)+'</span>'+
     (e.k==='pay'?(e.d<=T?'<button class="btn sm gold" data-act="salary">Got it</button>':''):'<button class="btn sm" data-act="'+(e.k==='debt'?'payDebt':'payBill')+'" data-id="'+e.id+'" data-d="'+e.d+'">Paid</button>')+'</li>').join('')+'</ul>':'<p class="empty">Nothing in the next 45 days.</p>')+'</section>';
   h+='<section class="card" style="padding-top:8px;padding-bottom:8px">';
-  h+='<details class="fold" style="border:0;margin:0"><summary>big bills (jars)</summary><div class="body">'+(M.jars.length?'<ul class="list">'+M.jars.map(j=>'<li><div class="t"><b>'+esc(j.name)+'</b><span>'+fmt(j.jar)+' of '+fmt(j.amount)+' set aside · due '+nice(j.due)+'</span><div class="share"><b style="width:'+Math.min(100,100*j.jar/Math.max(1,j.amount))+'%"></b></div></div>'+(j.share>0?'<button class="btn sm gold" data-act="jar" data-id="'+j.id+'">Put '+fmt(j.share)+'</button>':'<span class="tiny muted">'+(j.doneThis?'done this salary':'')+'</span>')+'</li>').join('')+'</ul>':'<p class="empty">No yearly or one-off bills. Add one as a bill with repeat "yearly" or "once".</p>')+'</div></details>';
+  h+='<details class="fold" style="border:0;margin:0"><summary>big bills (jars)</summary><div class="body">'+(M.jars.length?'<ul class="list">'+M.jars.map(j=>'<li><div class="t"><b>'+esc(U(j.name))+'</b><span>'+fmt(j.jar)+' of '+fmt(j.amount)+' set aside · due '+nice(j.due)+'</span><div class="share"><b style="width:'+Math.min(100,100*j.jar/Math.max(1,j.amount))+'%"></b></div></div>'+(j.share>0?'<button class="btn sm gold" data-act="jar" data-id="'+j.id+'">Put '+fmt(j.share)+'</button>':'<span class="tiny muted">'+(j.doneThis?'done this salary':'')+'</span>')+'</li>').join('')+'</ul>':'<p class="empty">No yearly or one-off bills. Add one as a bill with repeat "yearly" or "once".</p>')+'</div></details>';
   h+='<details class="fold"><summary>bills and regular costs</summary><div class="body"><p class="lbl" style="margin:4px 0">bills</p>'+
-    (S.bills.length?'<ul class="list">'+S.bills.map(b=>'<li data-act="editBill" data-id="'+b.id+'"><div class="t"><b>'+esc(b.name)+'</b><span>'+b.repeat+' · next '+nice(nextBillDate(b,T))+'</span></div><span class="amt">'+fmt(b.amount)+'</span></li>').join('')+'</ul>':'<p class="empty">No bills yet.</p>')+
-    '<p class="lbl" style="margin:12px 0 4px">regular costs</p>'+(S.regular.length?'<ul class="list">'+S.regular.map(r=>'<li data-act="editReg" data-id="'+r.id+'"><div class="t"><b>'+esc(r.name)+'</b><span>a '+r.per+'</span></div><span class="amt">'+fmt(r.amount)+'</span></li>').join('')+'</ul>':'<p class="empty">No regular costs yet.</p>')+
+    (S.bills.length?'<ul class="list">'+S.bills.map(b=>'<li data-act="editBill" data-id="'+b.id+'"><div class="t"><b>'+esc(U(b.name))+'</b><span>'+b.repeat+' · next '+nice(nextBillDate(b,T))+'</span></div><span class="amt">'+fmt(b.amount)+'</span></li>').join('')+'</ul>':'<p class="empty">No bills yet.</p>')+
+    '<p class="lbl" style="margin:12px 0 4px">regular costs</p>'+(S.regular.length?'<ul class="list">'+S.regular.map(r=>'<li data-act="editReg" data-id="'+r.id+'"><div class="t"><b>'+esc(U(r.name))+'</b><span>a '+r.per+'</span></div><span class="amt">'+fmt(r.amount)+'</span></li>').join('')+'</ul>':'<p class="empty">No regular costs yet.</p>')+
     '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="editBill">Add bill</button><button class="btn sm" data-act="editReg">Add regular cost</button></div></div></details></section>';
   return h;
 }
@@ -927,7 +987,7 @@ function vDebts(){
   const T=today();
   for(const d of [...S.debts].sort((a,b)=>b.rate-a.rate)){const b=debtBal(d),sh=total?100*b/total:0,nx=debtOcc(d,T,addDays(T,62)).find(o=>!S.paid['d:'+d.id+':'+o]);
     const m=base.done[d.id];
-    h+='<li style="flex-wrap:wrap"><div class="t"><b>'+esc(d.name)+'</b><span>'+fmt(+d.payment||0)+'/mo · '+(+d.rate||0)+'% · '+(b<=0?'cleared':m?'ends '+monthsFromNow(m):(d.end?'ends '+d.end:'—'))+'</span><div class="share"><b style="width:'+sh.toFixed(1)+'%"></b></div></div><span class="amt">'+fmt(b)+'</span>'+
+    h+='<li style="flex-wrap:wrap"><div class="t"><b>'+esc(U(d.name))+'</b><span>'+fmt(+d.payment||0)+'/mo · '+(+d.rate||0)+'% · '+(b<=0?'cleared':m?'ends '+monthsFromNow(m):(d.end?'ends '+d.end:'—'))+'</span><div class="share"><b style="width:'+sh.toFixed(1)+'%"></b></div></div><span class="amt">'+fmt(b)+'</span>'+
      '<div class="btns" style="width:100%;justify-content:flex-end">'+(b>0&&nx?'<button class="btn sm gold" data-act="payDebt" data-id="'+d.id+'" data-d="'+nx+'">Paid</button>':'')+'<button class="btn sm" data-act="editDebt" data-id="'+d.id+'">Edit</button></div></li>'}
   return h+'</ul></section>';
 }
@@ -941,7 +1001,7 @@ function stackSVG(sim){
     const top=acc.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
     const bot=lo.map((v,i)=>'L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)).reverse().join(' ');
     paths+='<path d="'+top+' '+bot+' Z" fill="'+DCOL[k%DCOL.length]+'" fill-opacity="'+(k?0.55:0.85)+'"/>'});
-  const leg=sim.names.map((n,k)=>'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><i style="width:9px;height:9px;border-radius:3px;background:'+DCOL[k%DCOL.length]+'"></i>'+esc(n)+'</span>').join('');
+  const leg=sim.names.map((n,k)=>'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><i style="width:9px;height:9px;border-radius:3px;background:'+DCOL[k%DCOL.length]+'"></i>'+esc(U(n))+'</span>').join('');
   return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block;margin-top:8px">'+paths+'<text x="0" y="'+(h-4)+'" font-size="10" fill="var(--muted)">now</text><text x="'+w+'" y="'+(h-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+monthsFromNow(sim.months)+'</text></svg><div class="tiny muted" style="margin-top:6px">'+leg+'</div>';
 }
 function savedTxt(base,sim){if(base.stuck&&!sim.stuck)return 'Paying extra clears the debts in '+sim.months+' months.';if(base.stuck)return 'Raise a payment above its interest first.';
@@ -960,11 +1020,11 @@ function vCoach(M){
   h+='<section class="card"><h3>what <span class="keep">I</span> notice<span class="dotend">.</span></h3><ul class="list">'+tp.slice(0,6).map(t=>'<li><span class="fresh '+({good:'ok',tight:'old',short:'no',info:'ok'}[t.lvl])+'" style="'+(t.lvl==='info'?'background:var(--ocean)':'')+'"></span><div class="t"><b style="white-space:normal">'+esc(t.t)+'</b><span>'+esc(t.a)+'</span></div></li>').join('')+'</ul>'+
    (tp.length>6?'<details class="fold"><summary>'+(tp.length-6)+' more</summary><div class="body"><ul class="list">'+tp.slice(6).map(t=>'<li><div class="t"><b style="white-space:normal">'+esc(t.t)+'</b><span>'+esc(t.a)+'</span></div></li>').join('')+'</ul></div></details>':'')+'</section>';
   const live=S.debts.filter(d=>debtBal(d)>0).sort((a,b)=>b.rate-a.rate||debtBal(a)-debtBal(b));
-  if(live.length)h+='<section class="card"><h3>debt order<span class="dotend">.</span></h3><p class="small muted" style="margin:-4px 0 8px">Highest rate first. Extra money goes to number 1.</p><ul class="list">'+live.map((d,i)=>'<li><span class="u goldc" style="width:22px">'+(i+1)+'</span><div class="t"><b>'+esc(d.name)+'</b><span>'+d.rate+'% · '+fmt(debtBal(d))+' owed</span></div></li>').join('')+'</ul></section>';
+  if(live.length)h+='<section class="card"><h3>debt order<span class="dotend">.</span></h3><p class="small muted" style="margin:-4px 0 8px">Highest rate first. Extra money goes to number 1.</p><ul class="list">'+live.map((d,i)=>'<li><span class="u goldc" style="width:22px">'+(i+1)+'</span><div class="t"><b>'+esc(U(d.name))+'</b><span>'+d.rate+'% · '+fmt(debtBal(d))+' owed</span></div></li>').join('')+'</ul></section>';
   h+='<section class="card"><h3>can <span class="keep">I</span> afford it?</h3><div style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1">'+fNum('aff','Price in JOD','')+'</div><button class="btn gold" data-act="afford" style="margin-bottom:10px">Check</button></div><p class="sentence" id="affOut"></p></section>';
   const T=M.today;
   h+='<section class="card"><div class="rowh" style="margin-bottom:6px"><h3>my promises<span class="dotend">.</span></h3><button class="btn sm" data-act="addPromise">Add</button></div>'+
-   (S.commitments.length?'<ul class="list">'+S.commitments.slice().sort((a,b)=>(a.done-b.done)||((a.due||'')<(b.due||'')?-1:1)).map(c=>'<li class="step'+(c.done?' done':'')+'"><button class="tick'+(c.done?' done':'')+'" data-act="promise" data-id="'+c.id+'" aria-label="Done"></button><div class="t"><b>'+esc(c.text)+'</b><span class="'+(!c.done&&c.due&&c.due<T?'short':'')+'">'+(c.due?'by '+nice(c.due,true):'no date')+'</span></div><button class="btn sm ghost" data-act="delPromise" data-id="'+c.id+'" aria-label="Delete">'+IC.x+'</button></li>').join('')+'</ul>':'<p class="empty">Small promises with a date. "No takeaway this week."</p>')+'</section>';
+   (S.commitments.length?'<ul class="list">'+S.commitments.slice().sort((a,b)=>(a.done-b.done)||((a.due||'')<(b.due||'')?-1:1)).map(c=>'<li class="step'+(c.done?' done':'')+'"><button class="tick'+(c.done?' done':'')+'" data-act="promise" data-id="'+c.id+'" aria-label="Done"></button><div class="t"><b>'+esc(U(c.text))+'</b><span class="'+(!c.done&&c.due&&c.due<T?'short':'')+'">'+(c.due?'by '+nice(c.due,true):'no date')+'</span></div><button class="btn sm ghost" data-act="delPromise" data-id="'+c.id+'" aria-label="Delete">'+IC.x+'</button></li>').join('')+'</ul>':'<p class="empty">Small promises with a date. "No takeaway this week."</p>')+'</section>';
   h+='<section class="card"><h3>ask an <span class="keep">AI</span><span class="dotend">.</span></h3><p class="small muted" style="margin:-4px 0 12px">Builds a ready-to-copy question from your numbers. Nothing is sent from here.</p><button class="btn gold block" data-act="prompt">Build my AI prompt</button></section>';
   h+='<section class="card" style="padding-top:8px;padding-bottom:8px"><details class="fold" style="border:0;margin:0"><summary>how RAFIQ thinks</summary><div class="body small">'+RULES_HTML+'</div></details></section>';
   return h;
@@ -1000,11 +1060,12 @@ function welcome(){
     (old.length?'<button class="btn block" style="margin-top:10px" data-act="bringOld">Bring my data from the old RAFIQ</button>':'')+
     '<button class="btn ghost block" style="margin-top:10px" data-act="restore">Restore a backup file</button>'+
     (S.cash?'<button class="btn ghost block" style="margin-top:10px" data-act="wcancel">Back to my numbers</button>':'')+
+    '<button class="btn ghost block" style="margin-top:10px" data-act="lang" data-l="'+(AR?'en':'ar')+'">'+(AR?'English':'العربية')+'</button>'+
     '<p class="small muted" style="text-align:center;margin-top:16px">Everything stays on this device. Nothing is sent anywhere.</p>';
   }else if(st===1){h=prog+'<section class="welcome"><h1>cash now<i>.</i></h1><p class="sentence">How much money do you have right now? Bank plus wallet. If today is payday, wait until the salary lands.</p></section><section class="card">'+fNum('wcash','Cash now (JOD)',D.cash)+'</section><button class="btn gold block" data-act="wnext">Next</button>'}
   else if(st===2){h=prog+'<section class="welcome"><h1>salary<i>.</i></h1><p class="sentence">What lands each month, and on which day. No fixed day? Leave the day empty. RAFIQ will ask you when it lands.</p></section><section class="card">'+fNum('wsal','Monthly salary (JOD)',D.salary)+fNum('wpay','Payday, day of the month (optional)',D.payday,'e.g. 25')+'</section><button class="btn gold block" data-act="wnext">Next</button>'}
   else if(st===3){h=prog+'<section class="welcome"><h1>debts<i>.</i></h1><p class="sentence">Loans and cards you are paying off. Skip if none.</p></section>'+
-    (D.debts.length?'<section class="card"><ul class="list">'+D.debts.map((d,i)=>'<li><div class="t"><b>'+esc(d.name)+'</b><span>'+fmt(d.payment)+'/mo · '+d.rate+'%'+(d.end?' · ends '+d.end:'')+'</span></div><span class="amt">'+fmt(d.balance)+'</span><button class="btn sm ghost" data-act="wdel" data-i="'+i+'" aria-label="Remove">'+IC.x+'</button></li>').join('')+'</ul></section>':'')+
+    (D.debts.length?'<section class="card"><ul class="list">'+D.debts.map((d,i)=>'<li><div class="t"><b>'+esc(U(d.name))+'</b><span>'+fmt(d.payment)+'/mo · '+d.rate+'%'+(d.end?' · ends '+d.end:'')+'</span></div><span class="amt">'+fmt(d.balance)+'</span><button class="btn sm ghost" data-act="wdel" data-i="'+i+'" aria-label="Remove">'+IC.x+'</button></li>').join('')+'</ul></section>':'')+
     '<section class="card"><h3>add a debt<span class="dotend">.</span></h3>'+fTxt('wdn','Name','','e.g. Car loan')+'<div class="two">'+fNum('wdb','Owed now')+fNum('wdp','Monthly payment')+'</div><div class="two">'+fNum('wdr','Rate % a year','','0')+'<label class="field"><span>End month</span><input class="inp" type="month" id="wde"></label></div><button class="btn block" data-act="wadd">Add this debt</button></section>'+
     '<button class="btn gold block" data-act="wnext">'+(D.debts.length?'Next':'No debts, next')+'</button>'}
   else if(st===4){h=prog+'<section class="welcome"><h1>daily limits<i>.</i></h1><p class="sentence">Both are optional. RAFIQ warns you when you cannot cover your minimum, and never suggests more than your limit.</p></section><section class="card">'+fNum('wmin','The least you can live on a day (JOD)',D.min,'optional')+fNum('wcap','The most you want to spend a day (JOD)',D.cap,'optional')+'</section><button class="btn gold block" data-act="wnext">Next</button>'}
@@ -1045,7 +1106,7 @@ function bringOld(){
   if(Array.isArray(got.bills))S.bills=got.bills.filter(b=>b&&b.name).map(b=>({id:b.id||uid(),name:String(b.name),amount:r2(+b.amount||0),date:b.date||today(),repeat:['monthly','yearly','once'].includes(b.repeat)?b.repeat:'monthly',u:now}));
   if(Array.isArray(got.regular))S.regular=got.regular.filter(r=>r&&r.name).map(r=>({id:r.id||uid(),name:String(r.name),amount:r2(+r.amount||0),per:r.per==='year'?'year':'month',u:now}));
   if(Array.isArray(got.commitments))S.commitments=got.commitments.filter(c=>c&&c.text).map(c=>({id:c.id||uid(),text:String(c.text),due:c.due||'',done:!!c.done,u:now}));
-  save();UI.wstep=1;render();toast('Brought over from '+from+'. Old payments were left out. Check each step.');
+  save();UI.wstep=1;render();toast('Brought over from '+U(from)+'. Old payments were left out. Check each step.');
 }
 
 /* ---------- add sheet (keypad first) ---------- */
@@ -1065,10 +1126,10 @@ function addHTML(){
   if(t==='spend')h+='<div class="chips" style="justify-content:center">'+CATS.map(c=>'<button class="pill'+(c===ADD.cat?' on':'')+'" data-cat="'+c+'">'+c+'</button>').join('')+'</div>';
   h+='<div class="keys">'+['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>'<button class="key" data-k="'+k+'">'+k+'</button>').join('')+'</div>';
   if(t==='spend'){h+=fTxt('aNote','Note (optional)','','e.g. lunch');
-    if(S.regular.length)h+='<p class="small muted" style="margin:4px 4px 0">Part of a regular cost?</p><div class="chips">'+S.regular.map(r=>'<button class="pill'+(ADD.reg===r.id?' on':'')+'" data-reg="'+r.id+'">'+esc(r.name)+'</button>').join('')+'</div>';
+    if(S.regular.length)h+='<p class="small muted" style="margin:4px 4px 0">Part of a regular cost?</p><div class="chips">'+S.regular.map(r=>'<button class="pill'+(ADD.reg===r.id?' on':'')+'" data-reg="'+r.id+'">'+esc(U(r.name))+'</button>').join('')+'</div>';
     h+='<details class="fold"><summary>more</summary><div class="body">'+fDate('aDate','Date',today())+'<div class="rowh" style="min-height:48px"><span>Not paid from my cash</span>'+tog('aNoCash',false)+'</div></div></details>'}
   if(t==='income')h+=fTxt('aNote','From (optional)','','e.g. gift')+fDate('aDate','Date',today());
-  if(t==='debt'){const live=S.debts.filter(d=>debtBal(d)>0);if(!live.length)h+='<p class="empty">No open debts. Add one in My data.</p>';else h+=fSel('aDebt','Which debt',live.map(d=>[d.id,d.name+' · '+fmt(debtBal(d))+' owed']),live[0].id)}
+  if(t==='debt'){const live=S.debts.filter(d=>debtBal(d)>0);if(!live.length)h+='<p class="empty">No open debts. Add one in My data.</p>';else h+=fSel('aDebt','Which debt',live.map(d=>[d.id,U(d.name)+' · '+fmt(debtBal(d))+' owed']),live[0].id)}
   if(t==='bill')h+=fTxt('aName','Name','','e.g. Internet')+'<div class="two">'+fDate('aDate','Next due date',today())+fSel('aRep','Repeats',[['monthly','Monthly'],['yearly','Yearly (big bill)'],['once','Once (big bill)']],'monthly')+'</div>';
   if(t==='regular')h+=fTxt('aName','Name','','e.g. Fuel')+fSel('aPer','Per',[['month','Month'],['year','Year']],'month');
   h+='<button class="btn gold block" id="aSave" style="margin-top:12px">Save</button>';
@@ -1163,7 +1224,7 @@ function parseApple(){
   for(const x of AP)x.dup=S.txns.some(t=>t.type==='spend'&&t.date===x.date&&Math.abs(t.amount-x.amount)<0.005&&(t.note||'')===x.note);
   for(const x of AP){if(x.dup)x.on=false;x.inCash=apInCash(x,conf)}
   const ask=AP.some(x=>x.inCash===null&&!x.dup);
-  $('#apOut').innerHTML=AP.length?'<p class="small muted" style="margin-top:12px">Found '+AP.length+'. Untick any you do not want. Already-saved ones are unticked.</p><ul class="list">'+AP.map((x,i)=>'<li><label class="toggle" style="transform:scale(.8)"><input type="checkbox" data-ap="'+i+'"'+(x.on?' checked':'')+'><i></i></label><div class="t"><b>'+esc(x.note)+'</b><span>'+nice(x.date)+' · '+x.cat+(x.dup?' · already saved':x.inCash?' · before your cash check':'')+'</span></div><span class="amt">'+fmt(x.amount)+'</span></li>').join('')+'</ul>'+(ask?'<div class="rowh" style="min-height:48px;gap:12px"><span class="small">You checked your cash on the same day. Did that figure already include these payments?</span>'+tog('apIn',false)+'</div>':'')+'<p class="small muted">Payments made after your last cash check lower your cash. Earlier ones count as spending only.</p><button class="btn gold block" id="apSave">Save ticked payments</button>':'<p class="empty">No amounts found. Each payment needs an amount like 3.50.</p>';
+  $('#apOut').innerHTML=AP.length?'<p class="small muted" style="margin-top:12px">Found '+AP.length+'. Untick any you do not want. Already-saved ones are unticked.</p><ul class="list">'+AP.map((x,i)=>'<li><label class="toggle" style="transform:scale(.8)"><input type="checkbox" data-ap="'+i+'"'+(x.on?' checked':'')+'><i></i></label><div class="t"><b>'+esc(U(x.note))+'</b><span>'+nice(x.date)+' · '+x.cat+(x.dup?' · already saved':x.inCash?' · before your cash check':'')+'</span></div><span class="amt">'+fmt(x.amount)+'</span></li>').join('')+'</ul>'+(ask?'<div class="rowh" style="min-height:48px;gap:12px"><span class="small">You checked your cash on the same day. Did that figure already include these payments?</span>'+tog('apIn',false)+'</div>':'')+'<p class="small muted">Payments made after your last cash check lower your cash. Earlier ones count as spending only.</p><button class="btn gold block" id="apSave">Save ticked payments</button>':'<p class="empty">No amounts found. Each payment needs an amount like 3.50.</p>';
   $$('[data-ap]').forEach(c=>c.onchange=()=>{AP[+c.dataset.ap].on=c.checked});
 }
 function saveApple(){const pick=AP.filter(x=>x.on);if(!pick.length)return toast('Nothing ticked.');const same=!!($('#apIn')&&$('#apIn').checked);pick.forEach(x=>{if(x.inCash===null)x.inCash=same});closeSheet();const now=Date.now();
@@ -1220,7 +1281,8 @@ function openData(){
     '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="editDebt">Add debt</button><button class="btn sm" data-act="editBill">Add bill</button><button class="btn sm" data-act="editReg">Add regular cost</button></div></section>';
   h+='<section class="card" id="limits"><h3>daily limits<span class="dotend">.</span></h3><div class="two">'+fNum('dMin','Essentials minimum (0 = none)',P.minDaily,'0')+fNum('dCap','Daily limit (empty = none)',P.cap||'','none')+'</div><button class="btn block" data-act="saveLimits">Save limits</button></section>';
   h+='<section class="card"><h3>backup<span class="dotend">.</span></h3><p class="small muted" style="margin:-4px 0 10px">Last backup: '+ago(META.lastBackup)+'. Save it to Files or iCloud Drive.</p><div class="btns"><button class="btn gold" data-act="backup">Save backup</button><button class="btn" data-act="restore">Restore</button></div></section>';
-  h+='<section class="card"><h3>more<span class="dotend">.</span></h3><ul class="list"><li data-act="tour"><div class="t"><b>Take the tour</b><span>One minute, every part of the screen</span></div></li><li data-act="lock"><div class="t"><b>App lock</b><span>'+(lockCfg()?'On · asks for your code':'Off · ask for a code when RAFIQ opens')+'</span></div></li><li data-act="shortcut"><div class="t"><b>Log Apple Pay automatically</b><span>Set up an iPhone Shortcut once</span></div></li><li data-act="reminders"><div class="t"><b>Reminders and iPhone alerts</b><span>'+(['log','cash','backup','bills','payday'].filter(k=>R[k].on).length)+' of 5 on</span></div></li><li data-act="prompt"><div class="t"><b>AI prompt builder</b><span>Copy a question for any AI</span></div></li><li><a href="../guide/" target="_blank" rel="noopener"><div class="t"><b>How to use RAFIQ</b><span>Live demo and full guide</span></div><span class="chev"></span></a></li><li><a href="../privacy/" target="_blank" rel="noopener"><div class="t"><b>Privacy</b><span>Your numbers never leave this phone</span></div><span class="chev"></span></a></li></ul>'+
+  h+='<section class="card"><h3>more<span class="dotend">.</span></h3><ul class="list"><li data-act="tour"><div class="t"><b>Take the tour</b><span>One minute, every part of the screen</span></div></li><li data-act="lock"><div class="t"><b>App lock</b><span>'+(lockCfg()?'On · asks for your code':'Off · ask for a code when RAFIQ opens')+'</span></div></li><li data-act="shortcut"><div class="t"><b>Log Apple Pay automatically</b><span>Set up an iPhone Shortcut once</span></div></li><li data-act="reminders"><div class="t"><b>Reminders and iPhone alerts</b><span>'+(['log','cash','backup','bills','payday'].filter(k=>R[k].on).length)+' of 5 on</span></div></li><li data-act="prompt"><div class="t"><b>AI prompt builder</b><span>Copy a question for any AI</span></div></li><li><a href="../guide/'+(AR?'ar.html':'')+'" target="_blank" rel="noopener"><div class="t"><b>How to use RAFIQ</b><span>Live demo and full guide</span></div><span class="chev"></span></a></li><li><a href="../privacy/'+(AR?'ar.html':'')+'" target="_blank" rel="noopener"><div class="t"><b>Privacy</b><span>Your numbers never leave this phone</span></div><span class="chev"></span></a></li></ul>'+
+   '<p class="lbl" style="margin:12px 0 8px">language</p><div class="seg"><button data-act="lang" data-l="en" class="'+(AR?'':'on')+'">English</button><button data-act="lang" data-l="ar" class="'+(AR?'on':'')+'">العربية</button></div>'+
    '<p class="lbl" style="margin:12px 0 8px">look</p><div class="seg"><button data-act="theme" data-t="light" class="'+(th==='light'?'on':'')+'">Light</button><button data-act="theme" data-t="auto" class="'+(th==='auto'?'on':'')+'">Match iPhone</button><button data-act="theme" data-t="dark" class="'+(th==='dark'?'on':'')+'">Dark</button></div></section>';
   h+='<section class="card"><h3>service<span class="dotend">.</span></h3><div class="kv"><span>App</span><span>RAFIQ by OOS · '+VERSION+'</span></div><div class="kv"><span>Where data lives</span><span>This iPhone only</span></div><div class="kv"><span>Storage</span><span id="persist">checking…</span></div><div class="kv"><span>Made by</span><span>OOS</span></div>'+
    '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="rerun">Run setup again</button><button class="btn sm danger" data-act="startOver">Start over</button></div></section>';
@@ -1253,8 +1315,8 @@ function openReminders(){const R=META.reminders;
     sh.addEventListener('change',store);$('#rIcs',sh).onclick=()=>{store();makeIcs()};
   },()=>render());
 }
-function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
-function icsFold(l){const out=[];while(l.length>73){out.push(l.slice(0,73));l=' '+l.slice(73)}out.push(l);return out.join('\r\n')}
+function icsEsc(s){return tr(String(s)).replace(/[\u2066\u2068\u2069]/g,'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function icsFold(l){const out=[];const n=AR?36:73;while(l.length>n){out.push(l.slice(0,n));l=' '+l.slice(n)} /* Arabic letters take two bytes */out.push(l);return out.join('\r\n')}
 function icsDT(day,time){return day.replace(/-/g,'')+'T'+(time||'09:00').replace(':','')+'00'}
 function buildIcs(){return plain(icsText)}
 function icsText(){
@@ -1269,8 +1331,8 @@ function icsText(){
   if(R.cash.on){ev('rafiq-cash-check@rafiq.oos',icsDT(T,R.cash.time),'RAFIQ: check your cash',[alarm('PT0M','Check your bank balance in RAFIQ')],'FREQ=DAILY;INTERVAL=3');n++}
   if(R.backup.on){const bd=addDays(T,(+R.backup.day-pd(T).getDay()+7)%7);ev('rafiq-weekly-backup@rafiq.oos',icsDT(bd,R.backup.time),'RAFIQ: weekly backup',[alarm('PT0M','Save a RAFIQ backup file')],'FREQ=WEEKLY;BYDAY='+['SU','MO','TU','WE','TH','FR','SA'][+R.backup.day]);n++}
   if(R.bills.on){const to=addDays(T,60),al=()=>{const a=[];if(R.bills.before>0)a.push(alarm('-P'+R.bills.before+'D','Coming up in '+R.bills.before+' days'));if(R.bills.onDay)a.push(alarm('PT0M','Due today'));return a};
-    for(const b of S.bills)for(const o of billOcc(b,T,to)){if(S.paid['b:'+b.id+':'+o])continue;ev('rafiq-bill-'+b.id+'-'+o.replace(/-/g,'')+'@rafiq.oos',icsDT(o,R.bills.time),'Pay '+b.name+(A?' · '+fmt(b.amount)+' JOD':''),al());n++}
-    for(const d of S.debts){if(debtBal(d)<=0)continue;for(const o of debtOcc(d,T,to)){if(S.paid['d:'+d.id+':'+o])continue;ev('rafiq-debt-'+d.id+'-'+o.replace(/-/g,'')+'@rafiq.oos',icsDT(o,R.bills.time),'Pay '+d.name+(A?' · '+fmt(d.payment)+' JOD':''),al());n++}}}
+    for(const b of S.bills)for(const o of billOcc(b,T,to)){if(S.paid['b:'+b.id+':'+o])continue;ev('rafiq-bill-'+b.id+'-'+o.replace(/-/g,'')+'@rafiq.oos',icsDT(o,R.bills.time),'Pay '+U(b.name)+(A?' · '+fmt(b.amount)+' JOD':''),al());n++}
+    for(const d of S.debts){if(debtBal(d)<=0)continue;for(const o of debtOcc(d,T,to)){if(S.paid['d:'+d.id+':'+o])continue;ev('rafiq-debt-'+d.id+'-'+o.replace(/-/g,'')+'@rafiq.oos',icsDT(o,R.bills.time),'Pay '+U(d.name)+(A?' · '+fmt(d.payment)+' JOD':''),al());n++}}}
   if(R.payday.on){for(const p of payDates(T,addDays(T,75))){const a=[];if(R.payday.dayBefore)a.push(alarm('-P1D','Payday tomorrow'));if(R.payday.onDay)a.push(alarm('PT0M','Payday. Record your salary in RAFIQ'));
     ev('rafiq-payday-'+p.replace(/-/g,'')+'@rafiq.oos',icsDT(p,R.payday.time),'Payday'+(A?' · '+fmt(S.profile.salary)+' JOD':''),a);n++}}
   L.push('END:VCALENDAR');saveMeta();
@@ -1309,7 +1371,7 @@ function doBackup(){openSheet('save backup','<p class="sentence" style="margin:0
   })}
 function backupText(){S.lastSync=Date.now();return JSON.stringify(S,null,1)}
 async function saveBackup(text){const name='RAFIQ-backup-'+today()+'.json',res=await shareFile(name,'application/json',text,'RAFIQ backup');
-  if(res!=='cancelled'){closeSheetIfOpen();META.lastBackup=Date.now();save();render();toast('Backup saved: '+name)}}
+  if(res!=='cancelled'){closeSheetIfOpen();META.lastBackup=Date.now();save();render();toast('Backup saved: '+U(name))}}
 function unlockBackup(o){openSheet('locked backup',fPass('uP','Backup password')+'<button class="btn gold block" id="uGo">Open</button>',sh=>{
    $('#uGo',sh).onclick=async()=>{const p=$('#uP',sh).value;if(!p)return bad('uP','Enter the password.');const g=$('#uGo',sh);g.disabled=true;g.textContent='Opening…';const gen=sheetGen;let t=null;
      try{t=await openBackup(o,p)}catch(e){}
@@ -1320,7 +1382,7 @@ function previewImport(txt){let o;try{o=JSON.parse(txt)}catch(e){return toast('T
   if(o&&o.app==='RAFIQ'&&o.locked)return unlockBackup(o);
   if(!o||o.app!=='RAFIQ'||o.schemaVersion!==2)return toast('Wrong file. Needs a RAFIQ backup (version 2).');
   const c=k=>Array.isArray(o[k])?o[k].length:0;
-  openSheet('restore backup','<div class="kv"><span>Saved</span><span>'+(o.updated?new Date(o.updated).toLocaleString():'unknown')+'</span></div><div class="kv"><span>From</span><span>'+esc(o.device||'unknown')+'</span></div><div class="kv"><span>Payments</span><span>'+c('txns')+'</span></div><div class="kv"><span>Debts · bills · regular</span><span>'+c('debts')+' · '+c('bills')+' · '+c('regular')+'</span></div>'+
+  openSheet('restore backup','<div class="kv"><span>Saved</span><span>'+(o.updated?nice(ymd(new Date(o.updated)),true)+' · '+pad(new Date(o.updated).getHours())+':'+pad(new Date(o.updated).getMinutes()):'unknown')+'</span></div><div class="kv"><span>From</span><span>'+esc(o.device||'unknown')+'</span></div><div class="kv"><span>Payments</span><span>'+c('txns')+'</span></div><div class="kv"><span>Debts · bills · regular</span><span>'+c('debts')+' · '+c('bills')+' · '+c('regular')+'</span></div>'+
    '<p class="small muted">Merge keeps the newest version of each item. Replace swaps everything on this phone for the file. You can undo either.</p><div class="btns"><button class="btn gold" id="iM">Merge</button><button class="btn" id="iR">Replace</button></div>',sh=>{
    $('#iM',sh).onclick=()=>{closeSheet();act('Backup merged',()=>{S=merge(S,fix(o));if(!META.setupDay)META.setupDay=today()})};
    $('#iR',sh).onclick=()=>{closeSheet();act('Backup restored',()=>{S=fix(o);if(!META.setupDay)META.setupDay=today()})};
@@ -1379,7 +1441,7 @@ function openPrompt(){
 function copyText(t){const done=()=>toast('Copied. Paste it into your AI app.');
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,()=>fallback());else fallback();
   function fallback(){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();ok?done():toast('Copy blocked. Use Share instead.')}}
-function buildPrompt(){return plain(promptText)}
+function buildPrompt(){return plain(promptText,true)}
 function promptText(){
   const M=compute(),T=M.today,R=v=>PR.round?fmt(Math.round(v/10)*10,0):fmt(v);
   const nm=(list,prefix)=>{const map={};list.forEach((x,i)=>map[x.id]=PR.hide?prefix+' '+(i+1):x.name);return map};
@@ -1410,7 +1472,7 @@ function promptText(){
   if(PR.pay){L.push('Payments, last 30 days:');S.txns.filter(t=>t.date>=addDays(T,-29)&&t.type!=='jar').sort((a,b)=>a.date<b.date?-1:1).forEach(t=>L.push('- '+t.date+' '+t.type+' '+(t.cat||'')+' '+R(t.amount)+(PR.hide?'':(t.note?' '+t.note:''))))}
   L.push('');}
   if(PR.rules){L.push('HOW RAFIQ THINKS');RULES.forEach((r,i)=>L.push((i+1)+'. '+r));L.push('')}
-  L.push('HOW TO ANSWER','1. Answer first, in one or two sentences.','2. Then numbered steps I can do this week.','3. List risks and assumptions.','4. Ask me at most 2 questions, only if you need them.');
+  L.push('HOW TO ANSWER',...(AR?['Reply in simple spoken Jordanian Arabic.']:[]),'1. Answer first, in one or two sentences.','2. Then numbered steps I can do this week.','3. List risks and assumptions.','4. Ask me at most 2 questions, only if you need them.');
   return L.join('\n');
 }
 
@@ -1435,7 +1497,7 @@ const ACTS={
     else if(id==='salary')openAdd('salary');else if(id==='slow'){UI.tab='today';UI.mode='pace';render();const c=$('#chart');if(c)c.scrollIntoView({block:'center'})}else if(id==='spare'){UI.tab='debts';render();window.scrollTo(0,0)}
     else if(id==='jar'){const j=M.jars.find(x=>x.share>0);if(j)ACTS.jar({dataset:{id:j.id}})}
     else if(id==='overdue'||id==='debtpay'){const x=M.due.find(d=>d.overdue&&(id==='overdue'||d.kind==='debt'));if(!x)return;
-      confirmSheet('did you pay?',x.name+' · '+fmt(x.amount)+' JOD was due '+nice(x.date,true)+'.','Yes, paid',()=>act('Marked paid',()=>x.kind==='bill'?payBillNow(x.id,x.date):payDebtNow(x.id,x.amount,x.date)))}},
+      confirmSheet('did you pay?',U(x.name)+' · '+fmt(x.amount)+' JOD was due '+nice(x.date,true)+'.','Yes, paid',()=>act('Marked paid',()=>x.kind==='bill'?payBillNow(x.id,x.date):payDebtNow(x.id,x.amount,x.date)))}},
   payBill:el=>act('Bill paid',()=>payBillNow(el.dataset.id,el.dataset.d)),
   payDebt:el=>{const d=S.debts.find(x=>x.id===el.dataset.id);if(d)act('Payment recorded',()=>payDebtNow(d.id,Math.min(+d.payment||0,debtBal(d)),el.dataset.d))},
   salary:()=>openAdd('salary'),
@@ -1445,7 +1507,7 @@ const ACTS={
   payIn:()=>act('OK. Your cash stays as it is.',()=>recordSalary(0,true)),
   payNot:()=>{META.payAskSnooze=today();saveMeta();const y=scrollY;render();scrollTo(0,y);toast(isFlex()||compute().payLate?'OK. RAFIQ plans a week at a time until it lands.':'OK. RAFIQ will ask again tomorrow.')},
   shortcut:()=>openShortcut(),
-  jar:el=>{const M=compute(),j=M.jars.find(x=>x.id===el.dataset.id);if(!j)return;act(fmt(j.share)+' set aside for '+j.name,()=>S.txns.push({id:uid(),type:'jar',amount:j.share,cat:'Jar',date:today(),ts:Date.now(),note:j.name,key:'j:'+j.id,u:Date.now()}))},
+  jar:el=>{const M=compute(),j=M.jars.find(x=>x.id===el.dataset.id);if(!j)return;act(fmt(j.share)+' set aside for '+U(j.name),()=>S.txns.push({id:uid(),type:'jar',amount:j.share,cat:'Jar',date:today(),ts:Date.now(),note:j.name,key:'j:'+j.id,u:Date.now()}))},
   mode:el=>{UI.mode=el.dataset.m;const y=scrollY;render();scrollTo(0,y)},
   editDebt:el=>{const w=sheetOpen();closeSheetIfOpen();setTimeout(()=>editDebt(el.dataset.id),w?330:0)},
   editBill:el=>{const w=sheetOpen();closeSheetIfOpen();setTimeout(()=>editBill(el.dataset.id),w?330:0)},
@@ -1460,6 +1522,7 @@ const ACTS={
   restore:()=>pickFile(),
   reminders:()=>{closeSheet();setTimeout(openReminders,330)},
   prompt:()=>{const w=sheetOpen();closeSheetIfOpen();setTimeout(openPrompt,w?330:0)},
+  lang:el=>{if((el.dataset.l==='ar')===AR)return;try{localStorage.setItem(GKEY,el.dataset.l)}catch(e){}location.reload()},
   theme:el=>{localStorage.setItem(TKEY,el.dataset.t);applyTheme();$$('[data-act=theme]').forEach(b=>b.classList.toggle('on',b===el));render()},
   rerun:()=>{closeSheet();UI.draft=null;UI.wstep=1;S.setupDone=false;render()},
   startOver:()=>{closeSheet();setTimeout(()=>confirmSheet('start over?','This deletes everything RAFIQ has on this device. Save a backup first if you may want it back.','Delete everything',()=>{
@@ -1506,7 +1569,7 @@ function installCoach(force){
   const up=['ipad','ios-other','android'].includes(p);
   const b=document.createElement('div');b.className='gb';b.setAttribute('role','dialog');b.setAttribute('aria-label','Add RAFIQ to your Home Screen');
   b.innerHTML='<b class="h">Add RAFIQ to your Home Screen.</b>It opens like an app, even offline.<ol><li><i>1</i><span>'+S1+'</span></li><li><i>2</i><span>'+S2+'</span></li><li><i>3</i><span>Open RAFIQ from your Home Screen</span></li></ol>'+
-    '<p class="note">Do this before setup. The Home Screen app keeps its own copy of your numbers.</p><div class="row"><button class="sk" id="gbLater">Use the browser for now</button><button class="go" id="gbOk">Got it</button></div><span class="tail"></span>';
+    '<p class="note">Do this before setup. The Home Screen app keeps its own copy of your numbers.</p><div class="row"><button class="sk" id="gbLater">Use the browser for now</button><button class="go" id="gbOk">'+(AR?'تمام':'Got it')+'</button></div><span class="tail"></span>';
   const f=document.createElement('div');f.className='finger'+(up?' up':'');f.textContent=up?'\u{1F446}':'\u{1F447}';f.setAttribute('aria-hidden','true');
   document.body.append(b,f);
   const W=innerWidth,H=innerHeight,fx=p==='ios'?W/2-22:(p==='ios26'?W-62:W-58),t=b.querySelector('.tail');
@@ -1516,8 +1579,10 @@ function installCoach(force){
   $('#gbOk',b).onclick=done;$('#gbLater',b).onclick=done;
 }
 /* 2. after setup: a guided tour of every part of the screen */
-const card=h=>()=>$$('.screen section.card').find(c=>{const x=c.querySelector('h3,summary');return x&&x.textContent.trim().toLowerCase().startsWith(h)});
-const fold=h=>()=>{const d=$$('.screen details.fold').find(x=>{const m=x.querySelector('summary');return m&&m.textContent.trim().toLowerCase().startsWith(h)});if(d&&!d.open)d.open=true;return d};
+const TH={'the next 45':'the next 45 days','big bills':'big bills (jars)','bills and regular':'bills and regular costs'};
+const starts=(e,h)=>{const x=e.textContent.trim().toLowerCase();return x.startsWith(h)||x.startsWith(tr(TH[h]||h).toLowerCase())};
+const card=h=>()=>$$('.screen section.card').find(c=>{const x=c.querySelector('h3,summary');return x&&starts(x,h)});
+const fold=h=>()=>{const d=$$('.screen details.fold').find(x=>{const m=x.querySelector('summary');return m&&starts(m,h)});if(d&&!d.open)d.open=true;return d};
 const openIn=f=>()=>{const c=f();if(c){const d=c.querySelector('details');if(d&&!d.open)d.open=true}return c};
 function splitNow(){const M=compute(),sal=+S.profile.salary||0,debtM=S.debts.filter(d=>debtBal(d)>0).reduce((s,d)=>s+(+d.payment||0),0);
   const billM=S.bills.filter(b=>b.repeat==='monthly').reduce((s,b)=>s+(+b.amount||0),0),regM=S.regular.reduce((s,r)=>s+(r.per==='year'?(+r.amount||0)/12:+r.amount||0),0);
@@ -1534,7 +1599,7 @@ const TOUR=[
  {tab:'today',el:'#plus',h:'Log a payment.',b:'Tap + whenever you pay. Ten seconds. On iPhone, an Apple Pay Shortcut can collect payments for you: see My data.'},
  {tab:'ahead',el:fold('salary split'),h:'Your salary split.',b:()=>{const x=splitNow();return 'From your '+fmt(x.sal,0)+' JOD salary, RAFIQ sets aside '+fmt(x.debtM,0)+' for debts, '+fmt(x.billM+x.regM,0)+' for bills and regular costs, and '+fmt(x.jarM,0)+' for big bills. That leaves '+fmt(x.life,0)+' for daily life, about '+fmt(Math.max(0,x.life)*12/365,1)+' a day.'}},
  {tab:'ahead',el:card('coming up'),h:'Coming up.',b:'Every bill, debt payment and payday in the next 45 days. Tap Paid when you pay one, and your number updates.'},
- {tab:'ahead',el:fold('big bills'),h:'Big-bill jars.',b:()=>{const j=compute().jars;return j.length?'Yearly bills are split into small amounts from each salary. '+esc(j[0].name)+': '+fmt(j[0].jar,0)+' of '+fmt(j[0].amount,0)+' JOD put aside so far. Tap Put to add this month’s share.':'Yearly or one-off bills are split into small amounts from each salary, so they never surprise you.'}},
+ {tab:'ahead',el:fold('big bills'),h:'Big-bill jars.',b:()=>{const j=compute().jars;return j.length?'Yearly bills are split into small amounts from each salary. '+esc(U(j[0].name))+': '+fmt(j[0].jar,0)+' of '+fmt(j[0].amount,0)+' JOD put aside so far. Tap Put to add this month’s share.':'Yearly or one-off bills are split into small amounts from each salary, so they never surprise you.'}},
  {tab:'ahead',el:fold('bills and regular'),h:'Bills and regular costs.',b:'Everything that leaves each month: rent, phone, subscriptions, fuel. Tap one to change it, or add a new one.'},
  {tab:'debts',el:'.screen section.card',h:'Debts.',b:'What you owe in total and your debt-free date. Further down, slide to see what paying extra saves you.'},
  {tab:'coach',el:'.screen section.card',h:'Coach.',b:'Your money health score out of 100. Below: tips, “can I afford it?”, and promises you make to yourself.'},
