@@ -1,7 +1,7 @@
 /* RAFIQ by OOS service worker.
    Network first, cache fallback. Bump CACHE on every release. */
-const CACHE = 'rafiq-next-v12';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'rafiq-next-v13';
+const FILES = ['./', './index.html', './ar.js', './fonts/alexandria-arabic.woff2', './fonts/readex-pro-arabic.woff2', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
