@@ -11,7 +11,7 @@ import hashlib, pathlib, re
 HERE = pathlib.Path(__file__).parent
 V = lambda f: hashlib.md5((HERE / f).read_bytes()).hexdigest()[:8]
 APP = '../next/'
-SITE = 'https://oshakkman.github.io/Rafiq-by-OOS/'
+SITE = 'https://oshakkman.github.io/Rafiq/'
 FONTS = ('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600'
          '&family=Alexandria:wght@600;700;800&display=swap')
 

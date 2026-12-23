@@ -2,10 +2,10 @@
 
 A personal money coach that lives on your iPhone. It tells you how much you can safely spend today so your salary lasts until payday.
 
-- **App:** https://oshakkman.github.io/Rafiq-by-OOS/ (opens `/next/`)
-- **Guide (EN):** https://oshakkman.github.io/Rafiq-by-OOS/guide/
-- **Guide (AR):** https://oshakkman.github.io/Rafiq-by-OOS/guide/ar.html
-- **Privacy:** https://oshakkman.github.io/Rafiq-by-OOS/privacy/
+- **App:** https://oshakkman.github.io/Rafiq/ (opens `/next/`)
+- **Guide (EN):** https://oshakkman.github.io/Rafiq/guide/
+- **Guide (AR):** https://oshakkman.github.io/Rafiq/guide/ar.html
+- **Privacy:** https://oshakkman.github.io/Rafiq/privacy/
 
 ## What is in this folder
 
