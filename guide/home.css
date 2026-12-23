@@ -3,6 +3,7 @@
    Only transform and opacity animate, so scrolling stays smooth on phones. */
 :root{--ink:#111214;--gph:#1C1D21;--sea:#0B2E45;--sea2:#14557A;--cream:#F4F2ED;--gold:#E2A811;--muted:#5C5E64;--ease:cubic-bezier(.22,.8,.24,1);--hd:60px}
 *{box-sizing:border-box}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html{scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--ink)}
 body{margin:0;font:400 15px/1.55 'Readex Pro',system-ui,sans-serif;color:#fff;background:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 html.lock{overflow:hidden}

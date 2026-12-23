@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>RAFIQ by OOS</title>
 <meta name="description" content="RAFIQ by OOS. A personal money coach that works on any phone, tablet or computer.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -60,7 +60,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
 /* top bar (scrolls away, no blur) */
 .top{display:flex;align-items:center;gap:10px;padding:8px 2px 14px}
 .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
-.mark{width:36px;height:36px;border-radius:10px;display:block;box-shadow:0 0 0 1px var(--line)}
+.mark{width:36px;height:36px;border-radius:10px;display:block;box-shadow:0 0 0 1px var(--line);transition:transform .15s}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+[data-act=home]{cursor:pointer;-webkit-tap-highlight-color:transparent}[data-act=home]:active .mark{transform:scale(.92)}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ico{aspect-ratio:1;border-radius:22%;border:0;background:var(--b);position:relative;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;padding:0;direction:ltr;cursor:pointer}
+.ico i{font:800 22px/1 'Unbounded',sans-serif;font-style:normal;color:var(--f);margin-right:6px}.ico i::before{content:'r'}
+.ico em{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--g);right:24%;bottom:30%}
+.ico.auto{background:linear-gradient(135deg,#111214 50%,#F4F2ED 50%)}.ico.auto i{color:#E2A811}.ico.auto em{background:#E2A811}
+.ico.on{box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--gold)}
 .word{font-family:'Unbounded';font-weight:700;font-size:20px;letter-spacing:-.02em}
 .word i{font-style:normal;color:var(--gold)}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;
@@ -333,7 +341,7 @@ html.veil body{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="ar.js"></script>
 <script>
-const VERSION='2026.12.23-3';
+const VERSION='2026.12.23-4';
 'use strict';
 /* ===== RAFIQ core: storage, dates, numbers, money rules =====
    Keys: rafiq.v7 (data), rafiq.meta7 (UI state), rafiq.theme
@@ -350,7 +358,8 @@ const FRESH={cash:3,salary:35,debt:35,bill:90,regular:90};
    U() marks the user's own words so they are never translated. */
 const GKEY='rafiq.lang.app',FSI='\u2068',LRI='\u2066',PDI='\u2069';
 function pickLang(){const q=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(q)return q;if(DEMO)return 'en';
-  try{const v=localStorage.getItem(GKEY);if(v)return v;if(localStorage.getItem(KEY))return 'en';return localStorage.getItem('rafiq.lang')||(/^ar/i.test(navigator.language||'')?'ar':'en')}catch(e){return 'en'}}
+  try{const v=localStorage.getItem(GKEY);if(v==='ar'||v==='en')return v;return phoneLang()}catch(e){return 'en'}}
+function phoneLang(){return /^ar/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'ar':'en'}
 const AR=pickLang()==='ar'&&!!window.RAFIQ_AR;let RAW=false;
 if(AR){document.documentElement.lang='ar';document.documentElement.dir='rtl'}
 const U=x=>AR&&!RAW&&x?FSI+x+PDI:x;
@@ -760,12 +769,34 @@ function act(label,fn){const snap=JSON.stringify(S),msnap=JSON.stringify(META);f
   toast(label,()=>{S=fix(JSON.parse(snap));META=fixMeta(JSON.parse(msnap));save();render();toast('Undone')})}
 
 /* ---- theme ---- */
+let MARK_SRC='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADVklEQVR4AexXX0hTURjfvevFxGHW8CEcCM7JhMJy2UNPFmFgRZAP+TdNMTEtm25a5B/MAvPRSjGwpRFh9JJzTKKXYBDRFHRRIb1t4cP2uLHRdvtkcBm7u3fn3rN7b8KRj8t3vvOd8/3+7MpGHyo6sq+D1uzzP0JAbQOJA8QBTAXIRwhTQOzjxAFsCTEvIA5gCoh9nDiALSHmBcQBMQKera3t6Gi322337400NFy1VFfn5+eLuSBDrxQHuro6px5O8kVLc3PaHK1We7u/b3Pj28rK25kn03bbkNV6d37uudvtWnrlSGsWu5RC4ERVVU/PTb7o7u5KBVFcXOx0fhgbGzUYDKn1XOVSCGxtbQuMLy0tZXf1ev2623XKYmErOU+kENjY3BTAkZeXV2EyQQNFUQ7HYklJCeTyhQgCLAiv1xuLxdglN6msrITiwMCd0zU1kMgaUghEo9GdnR0BWCZTeWFhYX/fLYGeXG1JIQCzfb7v8OSLMmOZbWhQp9PxNeSwLpHA9rbQe1xuNDY2NaKgZBgGpU2gRyIB4ffYbDbrCgrYqZFIxOPxzD59Zh8eaW273tzSCgH54kvHlqAQ7A0CiUQCXu8Gonhu9/qx41X1Fy+Pjo4tLLxYXXWurbkgILdaB8fHJwTAoWxJJBAOh0OhUNYBoPG1xqZgMJi1U3KDRAIo83w+n81mR+nE6ZGRwNSjx/F4HAccylm5COzu7sKnHwUBZo9cBNDf8v+UQCAQwESGeFwuB/x+PyICzDa5CASD2f/JYkJPHpeLQPJ2BZ6EALbIZ8yJN8N/P8/sBSSwFHWlmg7QFNN/KT7bmzAbKN3BvYAElr31cdhCpKEmgZNG5kadBn55pmKFZWcdYzGhfs1Wk0D7+cwoaZpqO5d5K5VqMleTgOkoL0qBrSRu9ikPAfZ6+RM1Cfz0U3wEBbbSjqhJwPExM4FEgllcz7yVhh6WahL48oN+/QkwpMe8i/76CxUYal/6EI3GWF5RdFjPF0vLy9wj3Mr0O+2VSeq9RxMIMhCQwHLOKQKViFbu+JxUfv+hJ5a1Fx4cgIAElqKuVZ+AKLjcZkKAq4myFeKAsnpzpxEHuJooWyEOKKs3dxpxgKuJshXigLJ6c6cRB7iaKFtR3QFcuv8AAAD//2ZbOCoAAAAGSURBVAMAaAgGUHvSE0gAAAAASUVORK5CYII=';
 function applyTheme(){
-  const pref=localStorage.getItem(TKEY)||'dark';
+  const pref=localStorage.getItem(TKEY)||'auto';
   const dark=pref==='dark'||(pref==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme=dark?'dark':'light';
   $('meta[name=theme-color]').setAttribute('content',dark?'#000000':'#F5F3EE');
+  applyIcon();
 }
+/* ---- app icon: the top-bar logo and the Home Screen icon, in the brand colours ---- */
+const IKEY='rafiq.icon';
+const ICONS={ink:['#111214','#FFFFFF','#E2A811'],soft:['#F4F2ED','#111214','#E2A811'],white:['#FFFFFF','#111214','#1A7AA3'],gold:['#E2A811','#111214','#FFFFFF'],ocean:['#1A7AA3','#FFFFFF','#E2A811']};
+function iconPref(){try{return localStorage.getItem(IKEY)||'auto'}catch(e){return 'auto'}}
+function iconKey(){const v=iconPref();return ICONS[v]?v:(document.documentElement.dataset.theme==='light'?'soft':'ink')}
+let ICON_IMG=null,ICON_DONE='';
+function iconURL(key,size){
+  /* recolour the original artwork: each pixel is a mix of tile, letter and dot */
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.drawImage(ICON_IMG,0,0,size,size);
+  const d=x.getImageData(0,0,size,size),p=d.data,hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),[B,F,G]=ICONS[key].map(hx);
+  for(let i=0;i<p.length;i+=4){const a=Math.min(1,Math.max(0,(p[i+2]-20)/235)),g=Math.min(1-a,Math.max(0,(p[i]-17-a*238)/209));
+    for(let k=0;k<3;k++)p[i+k]=Math.round(B[k]+a*(F[k]-B[k])+g*(G[k]-B[k]))}
+  x.putImageData(d,0,0);return c.toDataURL('image/png')}
+function applyIcon(){
+  const key=iconKey();if(key===ICON_DONE)return;
+  const go=()=>{try{ICON_DONE=key;MARK_SRC=iconURL(key,128);
+    const t=$('link[rel=apple-touch-icon]'),f=$('link[rel=icon]');if(t)t.href=iconURL(key,180);if(f)f.href=iconURL(key,192);
+    $$('img.mark').forEach(m=>m.src=MARK_SRC)}catch(e){}};
+  if(ICON_IMG&&ICON_IMG.complete&&ICON_IMG.naturalWidth)return go();
+  ICON_IMG=new Image();ICON_IMG.onload=go;ICON_IMG.src='icon-512.png'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 
 /* ---- sheets ---- */
@@ -811,7 +842,7 @@ function render(){
   requestAnimationFrame(()=>$$('.bar>b[data-w]').forEach(b=>b.style.width=b.dataset.w));
 }
 function topBar(){
-  return '<header class="top"><div class="brand"><img class="mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADVklEQVR4AexXX0hTURjfvevFxGHW8CEcCM7JhMJy2UNPFmFgRZAP+TdNMTEtm25a5B/MAvPRSjGwpRFh9JJzTKKXYBDRFHRRIb1t4cP2uLHRdvtkcBm7u3fn3rN7b8KRj8t3vvOd8/3+7MpGHyo6sq+D1uzzP0JAbQOJA8QBTAXIRwhTQOzjxAFsCTEvIA5gCoh9nDiALSHmBcQBMQKera3t6Gi322337400NFy1VFfn5+eLuSBDrxQHuro6px5O8kVLc3PaHK1We7u/b3Pj28rK25kn03bbkNV6d37uudvtWnrlSGsWu5RC4ERVVU/PTb7o7u5KBVFcXOx0fhgbGzUYDKn1XOVSCGxtbQuMLy0tZXf1ev2623XKYmErOU+kENjY3BTAkZeXV2EyQQNFUQ7HYklJCeTyhQgCLAiv1xuLxdglN6msrITiwMCd0zU1kMgaUghEo9GdnR0BWCZTeWFhYX/fLYGeXG1JIQCzfb7v8OSLMmOZbWhQp9PxNeSwLpHA9rbQe1xuNDY2NaKgZBgGpU2gRyIB4ffYbDbrCgrYqZFIxOPxzD59Zh8eaW273tzSCgH54kvHlqAQ7A0CiUQCXu8Gonhu9/qx41X1Fy+Pjo4tLLxYXXWurbkgILdaB8fHJwTAoWxJJBAOh0OhUNYBoPG1xqZgMJi1U3KDRAIo83w+n81mR+nE6ZGRwNSjx/F4HAccylm5COzu7sKnHwUBZo9cBNDf8v+UQCAQwESGeFwuB/x+PyICzDa5CASD2f/JYkJPHpeLQPJ2BZ6EALbIZ8yJN8N/P8/sBSSwFHWlmg7QFNN/KT7bmzAbKN3BvYAElr31cdhCpKEmgZNG5kadBn55pmKFZWcdYzGhfs1Wk0D7+cwoaZpqO5d5K5VqMleTgOkoL0qBrSRu9ikPAfZ6+RM1Cfz0U3wEBbbSjqhJwPExM4FEgllcz7yVhh6WahL48oN+/QkwpMe8i/76CxUYal/6EI3GWF5RdFjPF0vLy9wj3Mr0O+2VSeq9RxMIMhCQwHLOKQKViFbu+JxUfv+hJ5a1Fx4cgIAElqKuVZ+AKLjcZkKAq4myFeKAsnpzpxEHuJooWyEOKKs3dxpxgKuJshXigLJ6c6cRB7iaKFtR3QFcuv8AAAD//2ZbOCoAAAAGSURBVAMAaAgGUHvSE0gAAAAASUVORK5CYII=" alt=""><span class="word">rafiq<i>.</i></span></div>'+
+  return '<header class="top"><div class="brand" data-act="home" role="button" aria-label="Today"><img class="mark" src="'+MARK_SRC+'" alt=""><span class="word">rafiq<i>.</i></span></div>'+
    '<span class="chip"><span class="dot" style="background:'+(saveOk?'var(--good)':'var(--short)')+'"></span>'+(DEMO?'Demo':saveOk?'Saved':'Not saved')+'</span>'+
    '<button class="gear" data-act="hide" aria-pressed="'+HIDE+'" aria-label="Hide amounts">'+(HIDE?IC.eyeOff:IC.eye)+'</button>'+
    '<button class="gear" data-act="openData" aria-label="My data">'+IC.gear+'</button></header>';
@@ -1053,7 +1084,7 @@ function oldKeys(){const out=[];for(let i=0;i<localStorage.length;i++){const k=l
 function welcome(){
   const D=UI.draft||(UI.draft={cash:S.cash?cashNow():'',salary:S.profile.salary||'',payday:S.profile.payday||'',min:S.profile.minDaily||'',cap:S.profile.cap||'',debts:S.debts.map(d=>Object.assign({},d,{balance:debtBal(d)}))});
   const st=UI.wstep,prog='<div class="progress">'+[1,2,3,4,5].map(i=>'<b class="'+(i<=st?'on':'')+'"></b>').join('')+'</div>';
-  const top='<header class="top"><div class="brand"><img class="mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADVklEQVR4AexXX0hTURjfvevFxGHW8CEcCM7JhMJy2UNPFmFgRZAP+TdNMTEtm25a5B/MAvPRSjGwpRFh9JJzTKKXYBDRFHRRIb1t4cP2uLHRdvtkcBm7u3fn3rN7b8KRj8t3vvOd8/3+7MpGHyo6sq+D1uzzP0JAbQOJA8QBTAXIRwhTQOzjxAFsCTEvIA5gCoh9nDiALSHmBcQBMQKera3t6Gi322337400NFy1VFfn5+eLuSBDrxQHuro6px5O8kVLc3PaHK1We7u/b3Pj28rK25kn03bbkNV6d37uudvtWnrlSGsWu5RC4ERVVU/PTb7o7u5KBVFcXOx0fhgbGzUYDKn1XOVSCGxtbQuMLy0tZXf1ev2623XKYmErOU+kENjY3BTAkZeXV2EyQQNFUQ7HYklJCeTyhQgCLAiv1xuLxdglN6msrITiwMCd0zU1kMgaUghEo9GdnR0BWCZTeWFhYX/fLYGeXG1JIQCzfb7v8OSLMmOZbWhQp9PxNeSwLpHA9rbQe1xuNDY2NaKgZBgGpU2gRyIB4ffYbDbrCgrYqZFIxOPxzD59Zh8eaW273tzSCgH54kvHlqAQ7A0CiUQCXu8Gonhu9/qx41X1Fy+Pjo4tLLxYXXWurbkgILdaB8fHJwTAoWxJJBAOh0OhUNYBoPG1xqZgMJi1U3KDRAIo83w+n81mR+nE6ZGRwNSjx/F4HAccylm5COzu7sKnHwUBZo9cBNDf8v+UQCAQwESGeFwuB/x+PyICzDa5CASD2f/JYkJPHpeLQPJ2BZ6EALbIZ8yJN8N/P8/sBSSwFHWlmg7QFNN/KT7bmzAbKN3BvYAElr31cdhCpKEmgZNG5kadBn55pmKFZWcdYzGhfs1Wk0D7+cwoaZpqO5d5K5VqMleTgOkoL0qBrSRu9ikPAfZ6+RM1Cfz0U3wEBbbSjqhJwPExM4FEgllcz7yVhh6WahL48oN+/QkwpMe8i/76CxUYal/6EI3GWF5RdFjPF0vLy9wj3Mr0O+2VSeq9RxMIMhCQwHLOKQKViFbu+JxUfv+hJ5a1Fx4cgIAElqKuVZ+AKLjcZkKAq4myFeKAsnpzpxEHuJooWyEOKKs3dxpxgKuJshXigLJ6c6cRB7iaKFtR3QFcuv8AAAD//2ZbOCoAAAAGSURBVAMAaAgGUHvSE0gAAAAASUVORK5CYII=" alt=""><span class="word">rafiq<i>.</i></span></div>'+(st>0?'<button class="gear" data-act="wback" aria-label="Back">'+IC.back+'</button>':'')+'</header>';
+  const top='<header class="top"><div class="brand" data-act="home" role="button" aria-label="Today"><img class="mark" src="'+MARK_SRC+'" alt=""><span class="word">rafiq<i>.</i></span></div>'+(st>0?'<button class="gear" data-act="wback" aria-label="Back">'+IC.back+'</button>':'')+'</header>';
   let h='';
   if(st===0){const old=oldKeys();
     h='<section class="welcome"><h1>your money coach<i>.</i><br>on this phone<i>.</i></h1><p class="sentence">Every day RAFIQ answers three things: where you stand, why, and what to do next.</p></section>'+
@@ -1277,15 +1308,18 @@ function editTx(id){const t=S.txns.find(x=>x.id===id);if(!t)return;
 
 /* ---------- My data (gear) ---------- */
 function openData(){
-  const it=freshItems(),dh=dataHealth(),P=S.profile,R=META.reminders,th=localStorage.getItem(TKEY)||'dark';
+  const it=freshItems(),dh=dataHealth(),P=S.profile,R=META.reminders,th=localStorage.getItem(TKEY)||'auto',lg=(()=>{try{return localStorage.getItem(GKEY)||'auto'}catch(e){return 'auto'}})(),ip=iconPref();
   let h='<section class="card" style="margin-top:6px"><div class="rowh"><h3>data health<span class="dotend">.</span></h3><span class="u '+(dh>=80?'good':dh>=50?'tight':'short')+'" style="font-size:22px">'+dh+'%</span></div><p class="small muted" style="margin:6px 0 4px">Tap any number to confirm or fix it.</p><ul class="list">'+
     it.map(x=>'<li data-act="fresh" data-key="'+esc(x.key)+'"><span class="fresh '+x.state+'"></span><div class="t"><b>'+esc(x.label)+'</b><span>'+esc(x.val)+' · checked '+ago(x.ts)+'</span></div></li>').join('')+'</ul>'+
     '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="editDebt">Add debt</button><button class="btn sm" data-act="editBill">Add bill</button><button class="btn sm" data-act="editReg">Add regular cost</button></div></section>';
   h+='<section class="card" id="limits"><h3>daily limits<span class="dotend">.</span></h3><div class="two">'+fNum('dMin','Essentials minimum (0 = none)',P.minDaily,'0')+fNum('dCap','Daily limit (empty = none)',P.cap||'','none')+'</div><button class="btn block" data-act="saveLimits">Save limits</button></section>';
   h+='<section class="card"><h3>backup<span class="dotend">.</span></h3><p class="small muted" style="margin:-4px 0 10px">Last backup: '+ago(META.lastBackup)+'. Save it to Files or iCloud Drive.</p><div class="btns"><button class="btn gold" data-act="backup">Save backup</button><button class="btn" data-act="restore">Restore</button></div></section>';
   h+='<section class="card"><h3>more<span class="dotend">.</span></h3><ul class="list"><li data-act="tour"><div class="t"><b>Take the tour</b><span>One minute, every part of the screen</span></div></li><li data-act="lock"><div class="t"><b>App lock</b><span>'+(lockCfg()?'On · asks for your code':'Off · ask for a code when RAFIQ opens')+'</span></div></li><li data-act="shortcut"><div class="t"><b>Log Apple Pay automatically</b><span>Set up an iPhone Shortcut once</span></div></li><li data-act="reminders"><div class="t"><b>Reminders and iPhone alerts</b><span>'+(['log','cash','backup','bills','payday'].filter(k=>R[k].on).length)+' of 5 on</span></div></li><li data-act="prompt"><div class="t"><b>AI prompt builder</b><span>Copy a question for any AI</span></div></li><li><a href="../guide/'+(AR?'ar.html':'')+'" target="_blank" rel="noopener"><div class="t"><b>How to use RAFIQ</b><span>Live demo and full guide</span></div><span class="chev"></span></a></li><li><a href="../privacy/'+(AR?'ar.html':'')+'" target="_blank" rel="noopener"><div class="t"><b>Privacy</b><span>Your numbers never leave this phone</span></div><span class="chev"></span></a></li></ul>'+
-   '<p class="lbl" style="margin:12px 0 8px">language</p><div class="seg"><button data-act="lang" data-l="en" class="'+(AR?'':'on')+'">English</button><button data-act="lang" data-l="ar" class="'+(AR?'on':'')+'">العربية</button></div>'+
-   '<p class="lbl" style="margin:12px 0 8px">look</p><div class="seg"><button data-act="theme" data-t="light" class="'+(th==='light'?'on':'')+'">Light</button><button data-act="theme" data-t="auto" class="'+(th==='auto'?'on':'')+'">Match iPhone</button><button data-act="theme" data-t="dark" class="'+(th==='dark'?'on':'')+'">Dark</button></div></section>';
+   '<p class="lbl" style="margin:12px 0 8px">language</p><div class="seg"><button data-act="lang" data-l="en" class="'+(lg==='en'?'on':'')+'">English</button><button data-act="lang" data-l="auto" class="'+(lg==='auto'?'on':'')+'">Match phone</button><button data-act="lang" data-l="ar" class="'+(lg==='ar'?'on':'')+'">العربية</button></div>'+
+   '<p class="lbl" style="margin:12px 0 8px">look</p><div class="seg"><button data-act="theme" data-t="light" class="'+(th==='light'?'on':'')+'">Light</button><button data-act="theme" data-t="auto" class="'+(th==='auto'?'on':'')+'">Match phone</button><button data-act="theme" data-t="dark" class="'+(th==='dark'?'on':'')+'">Dark</button></div>'+
+   '<p class="lbl" style="margin:14px 0 8px">app icon</p><div class="icons">'+['auto','ink','soft','white','gold','ocean'].map(k=>{const c=ICONS[k];return '<button data-act="icon" data-i="'+k+'" class="ico'+(ip===k?' on':'')+(c?'':' auto')+'" aria-label="'+esc(tr({auto:'Match the look',ink:'Ink',soft:'Soft',white:'White',gold:'Gold',ocean:'Ocean'}[k]))+'"'+(c?' style="--b:'+c[0]+';--f:'+c[1]+';--g:'+c[2]+'"':'')+'><i></i><em></em></button>'}).join('')+'</div>'+
+   '<p class="small muted" style="margin:8px 0 0">The first one follows light and dark. The top-bar logo changes now.</p>'+
+   '<p class="small muted" id="iconNote" hidden style="margin:6px 0 0">Your Home Screen icon changes when you add RAFIQ again: remove it from the Home Screen, open it in Safari, then Share, Add to Home Screen.</p></section>';
   h+='<section class="card"><h3>service<span class="dotend">.</span></h3><div class="kv"><span>App</span><span>RAFIQ by OOS · '+VERSION+'</span></div><div class="kv"><span>Where data lives</span><span>This iPhone only</span></div><div class="kv"><span>Storage</span><span id="persist">checking…</span></div><div class="kv"><span>Made by</span><span>OOS</span></div>'+
    '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="rerun">Run setup again</button><button class="btn sm danger" data-act="startOver">Start over</button></div></section>';
   openSheet('my data',h,()=>{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{const e=$('#persist');if(e)e.textContent=p?'Protected':'Normal (back up weekly)'});else{const e=$('#persist');if(e)e.textContent='Normal (back up weekly)'}});
@@ -1524,7 +1558,9 @@ const ACTS={
   restore:()=>pickFile(),
   reminders:()=>{closeSheet();setTimeout(openReminders,330)},
   prompt:()=>{const w=sheetOpen();closeSheetIfOpen();setTimeout(openPrompt,w?330:0)},
-  lang:el=>{if((el.dataset.l==='ar')===AR)return;try{localStorage.setItem(GKEY,el.dataset.l)}catch(e){}location.reload()},
+  lang:el=>{const l=el.dataset.l;try{if(l==='auto')localStorage.removeItem(GKEY);else localStorage.setItem(GKEY,l)}catch(e){}if(((l==='auto'?phoneLang():l)==='ar')===AR){$$('[data-act=lang]').forEach(b=>b.classList.toggle('on',b===el));return}location.reload()},
+  icon:el=>{try{localStorage.setItem(IKEY,el.dataset.i)}catch(e){}applyIcon();$$('[data-act=icon]').forEach(b=>b.classList.toggle('on',b===el));const n=$('#iconNote');if(n)n.hidden=false},
+  home:()=>{if($('#tHole'))return;closeSheetIfOpen();UI.tab='today';render();window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})},
   theme:el=>{localStorage.setItem(TKEY,el.dataset.t);applyTheme();$$('[data-act=theme]').forEach(b=>b.classList.toggle('on',b===el));render()},
   rerun:()=>{closeSheet();UI.draft=null;UI.wstep=1;S.setupDone=false;render()},
   startOver:()=>{closeSheet();setTimeout(()=>confirmSheet('start over?','This deletes everything RAFIQ has on this device. Save a backup first if you may want it back.','Delete everything',()=>{
@@ -1640,6 +1676,9 @@ function tourStep(i){
 function endTour(done){gbClear();META.toured=Date.now();saveMeta();UI.tab='today';render();window.scrollTo(0,0);toast(done?'Tour done. Take it again from My data.':'Tour closed. It is in My data.')}
 document.addEventListener('keydown',e=>{if(!$('#tHole'))return;if(e.key==='Escape')endTour(false);if(e.key==='ArrowRight')tourStep(TI+1);if(e.key==='ArrowLeft')tourStep(TI-1)});
 addEventListener('resize',()=>{if($('#tHole'))tourStep(TI)});
+addEventListener('languagechange',()=>{let v=null;try{v=localStorage.getItem(GKEY)}catch(e){}if(!v&&!/[?&](lang|demo)=/.test(location.search)&&(phoneLang()==='ar')!==AR)location.reload()});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+applyIcon();
 window.RAFIQ={tour:startTour,install:()=>installCoach(true)};
 
 /* ---------- boot ---------- */
