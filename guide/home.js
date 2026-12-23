@@ -122,7 +122,7 @@
         if (wantTour) { wantTour = false; setTimeout(startTour, 450); }
       }, 500);
     });
-    fr.src = APP + '?demo=1';
+    fr.src = APP + '?demo=1' + (document.documentElement.lang === 'ar' ? '&lang=ar' : '');
     lvbox.appendChild(fr);
   }
   function isFull() { return d.fullscreenElement || d.webkitFullscreenElement; }

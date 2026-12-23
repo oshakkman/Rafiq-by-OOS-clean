@@ -55,6 +55,11 @@ TAPS = [(3.0, M.SAFARI_SHARE), (4.0, M.SHARE_ADD), (5.0, M.ADD_BTN), (6.5, M.RAF
         (15.0, M.AUTO_PLUS), (16.0, M.TR_TAP), (17.0, M.RUN_NOW), (18.0, M.NEXT_BTN), (19.5, M.DONE_BTN),
         (25.0, (483, 1494)), (26.0, (369, 1494))]
 POP_T = 5.5
+# Arabic screens put buttons in other places: taps.json (from the capture script) holds their centres, keyed by time.
+_tj = os.path.join(M.CAP, 'taps.json')
+if os.path.exists(_tj):
+    _tp = {float(k): tuple(v) for k, v in json.load(open(_tj)).items()}
+    TAPS = [(t, _tp.get(t, xy)) for t, xy in TAPS]
 
 CAPS = {
  'en': [(0.0, '', 'Set up RAFIQ.', '3 steps. Under a minute.'),
@@ -358,7 +363,7 @@ def end_layer(t):
     oy = 20 * (1 - ease((k - .35) / .35))
     dtext(d, (CW / 2, 1125 + oy), t1, f2, (255, 255, 255, a(.35)), 'mm')
     dtext(d, (CW / 2, 1212 + oy), t2, sfont(38 if AR else 36), (170, 170, 176, a(.5)), 'mm')
-    logo = Image.open('/home/claude/rafiq-by-oos/guide/img/logo-white.png').convert('RGBA')
+    logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'img', 'logo-white.png')).convert('RGBA')
     logo = logo.resize((150, round(150 * logo.height / logo.width)), Image.LANCZOS)
     logo = fade_layer(logo, a(.7) / 255)
     im.alpha_composite(logo, (CW // 2 - 75, 1680))

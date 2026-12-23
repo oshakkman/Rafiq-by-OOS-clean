@@ -333,7 +333,7 @@ html.veil body{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="ar.js"></script>
 <script>
-const VERSION='2026.12.23-2';
+const VERSION='2026.12.23-3';
 'use strict';
 /* ===== RAFIQ core: storage, dates, numbers, money rules =====
    Keys: rafiq.v7 (data), rafiq.meta7 (UI state), rafiq.theme
@@ -447,6 +447,8 @@ function demoData(){ /* sample numbers for the guide's live demo */
   d.txns.push({id:'tm9',type:'spend',amount:5,cat:'Food',date:T,ts:now,note:'Coffee',u:now});
   if(day>=25)d.salaryGot[ym(T)]=now;
   d.commitments=[{id:'cm1',text:'Cook at home 3 nights',due:addDays(T,5),done:false,u:now}];
+  if(AR){const N={'Car loan':'قرض السيارة','Phone':'التلفون','Car insurance':'تأمين السيارة','Fuel':'بنزين','Coffee':'قهوة','Cook at home 3 nights':'نطبخ بالبيت 3 ليالي'};const t=x=>N[x]||x;
+    [...d.debts,...d.bills,...d.regular].forEach(x=>x.name=t(x.name));d.txns.forEach(x=>{if(x.note)x.note=t(x.note)});d.commitments.forEach(x=>x.text=t(x.text))}
   return d}
 function fix(d){
   const b=blank();d=Object.assign(b,d||{});d.profile=Object.assign(blank().profile,d.profile||{});

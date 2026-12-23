@@ -1,6 +1,7 @@
 """Builds the RAFIQ tour PDFs (English and Arabic) from 17 tour screenshots.
 
-Usage: python3 guide/tourpdf.py /path/to/captures   (01.png ... 17.png)
+Usage: python3 guide/tourpdf.py /path/to/captures [en|ar]   (01.png ... 17.png, taken in that language;
+       Arabic captures: open next/?demo=1&lang=ar and run the tour)
 Writes guide/pdf/rafiq-tour-en.pdf and guide/pdf/rafiq-tour-ar.pdf.
 Pages are 1920x1080 (16:9): a cover, then three steps per page.
 """
@@ -232,12 +233,14 @@ def grid(lang, caps, idx, n, total, rows):
     return page
 
 
-def build(capdir):
+def build(capdir, only=None):
     caps = [os.path.join(capdir, f'{i:02d}.png') for i in range(1, 18)]
     groups = [range(k, min(k + 3, 17)) for k in range(0, 17, 3)]
     total = 1 + len(groups)
-    os.makedirs(os.path.join(HERE, 'pdf'), exist_ok=True)
+    os.makedirs(os.path.join(HERE, 'pdf'), exist_ok=True); os.makedirs('/tmp/pdf', exist_ok=True)
     for lang, rows in (('en', EN), ('ar', AR)):
+        if only and lang != only:
+            continue
         pages = [cover(lang, caps, total)]
         for n, g in enumerate(groups, start=2):
             pages.append(grid(lang, caps, g, n, total, rows))
@@ -251,4 +254,4 @@ def build(capdir):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1] if len(sys.argv) > 1 else '/tmp/pdf/cap')
+    build(sys.argv[1] if len(sys.argv) > 1 else '/tmp/pdf/cap', sys.argv[2] if len(sys.argv) > 2 else None)

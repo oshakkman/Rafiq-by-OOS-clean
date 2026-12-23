@@ -3,8 +3,8 @@ import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 W, H = 738, 1565
-CAP = '/tmp/vid/cap'
-MARK = '/home/claude/rafiq-by-oos/guide/img/mark.png'
+CAP = os.environ.get('RAFIQ_CAP', '/tmp/vid/cap')
+MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'img', 'mark.png')
 FD = os.path.expanduser('~/.fonts/')
 
 BG = (0, 0, 0)
