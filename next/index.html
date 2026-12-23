@@ -333,7 +333,7 @@ html.veil body{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="ar.js"></script>
 <script>
-const VERSION='2026.12.23-1';
+const VERSION='2026.12.23-2';
 'use strict';
 /* ===== RAFIQ core: storage, dates, numbers, money rules =====
    Keys: rafiq.v7 (data), rafiq.meta7 (UI state), rafiq.theme
@@ -368,7 +368,7 @@ const tr=(()=>{if(!AR)return x=>x;
     const parts=x.replace(/([.?!])\s+(?=[A-Z0-9“"\uE000])/g,'$1\u0001').split('\u0001');if(parts.length>1)return parts.map(go).join(' ');
     for(const q of P){m=x.match(q.re);if(m){let i=0;return q.v.replace(/\{(\d?)\}/g,(_,n)=>go(m[n?+n:++i]))}}
     if(x.includes(', '))return x.split(', ').map(go).join('، ');
-    if(!/^(RAFIQ( by OOS)?|rafiq|OOS|English|engineering change|v?[\d.]+-\d+|[\d/:, ]+[AP]M|iPhone|iPad|Android|\d{4}-\d\d)$/.test(x))TR_MISS.add(x);return x};
+    if(!/^(RAFIQ( by OOS)?|rafiq|OOS|English|engineering change\.?|v?[\d.]+-\d+|[\d/:, ]+[AP]M|iPhone|iPad|Android|\d{4}-\d\d)$/.test(x))TR_MISS.add(x);return x};
   return text=>{const x=String(text);if(!latin.test(x))return x==='?'?'؟':x;
     const keep=[],t=x.replace(/[\u2066\u2068][^\u2069]*\u2069/g,w=>'\uE000'+String.fromCharCode(0xE100+keep.push(w)-1));
     if(!latin.test(t)||/[\u0600-\u06FF]/.test(t))return x;
