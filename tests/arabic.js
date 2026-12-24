@@ -7,7 +7,7 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.wo
 const server=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
   fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':TYPES[path.extname(f)]||'text/plain'});r.end(d)})});
 const at=(d,t='10:00')=>new Date(`2026-${d}T${t}:00+03:00`);
-const ALLOW=/RAFIQ by OOS|RAFIQ|OOS|rafiq|English|Apple Pay|iPhone|iOS|iCloud Drive|GitHub|Wallet|Shortcuts|Automation|Transaction|Run Immediately|Next|Append to Note|inbox|Merchant|Current Date|Done|Debt 1|Bill 1|engineering change|Android|\d+\/\d+\/\d+, [\d:]+ [AP]M|https?:\S+/g;
+const ALLOW=/RAFIQ|OOS|rafiq|English|Apple Pay|iPhone|iOS|iCloud Drive|GitHub|Wallet|Shortcuts|Automation|Transaction|Run Immediately|Next|Append to Note|inbox|Merchant|Current Date|Done|Debt 1|Bill 1|engineering change|Android|\d+\/\d+\/\d+, [\d:]+ [AP]M|https?:\S+/g;
 let browser,base;
 async function page(when){const c=await browser.newContext({...devices['iPhone 14'],timezoneId:'Asia/Amman'}),p=await c.newPage();p.setDefaultTimeout(8000);
   p.errors=[];p.left=new Set();p.on('pageerror',e=>p.errors.push(e.message));await p.clock.install({time:when});

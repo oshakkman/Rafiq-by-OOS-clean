@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>RAFIQ by OOS</title>
-<meta name="description" content="RAFIQ by OOS. A personal money coach that works on any phone, tablet or computer.">
+<title>RAFIQ</title>
+<meta name="description" content="RAFIQ. A personal money coach that works on any phone, tablet or computer.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -341,7 +341,7 @@ html.veil body{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="ar.js"></script>
 <script>
-const VERSION='2026.12.24-1';
+const VERSION='2026.12.24-2';
 'use strict';
 /* ===== RAFIQ core: storage, dates, numbers, money rules =====
    Keys: rafiq.v7 (data), rafiq.meta7 (UI state), rafiq.theme
@@ -377,7 +377,7 @@ const tr=(()=>{if(!AR)return x=>x;
     const parts=x.replace(/([.?!])\s+(?=[A-Z0-9“"\uE000])/g,'$1\u0001').split('\u0001');if(parts.length>1)return parts.map(go).join(' ');
     for(const q of P){m=x.match(q.re);if(m){let i=0;return q.v.replace(/\{(\d?)\}/g,(_,n)=>go(m[n?+n:++i]))}}
     if(x.includes(', '))return x.split(', ').map(go).join('، ');
-    if(!/^(RAFIQ( by OOS)?|rafiq|OOS|English|engineering change\.?|v?[\d.]+-\d+|[\d/:, ]+[AP]M|iPhone|iPad|Android|\d{4}-\d\d)$/.test(x))TR_MISS.add(x);return x};
+    if(!/^(RAFIQ|rafiq|OOS|English|engineering change\.?|v?[\d.]+-\d+|[\d/:, ]+[AP]M|iPhone|iPad|Android|\d{4}-\d\d)$/.test(x))TR_MISS.add(x);return x};
   return text=>{const x=String(text);if(!latin.test(x))return x==='?'?'؟':x;
     const keep=[],t=x.replace(/[\u2066\u2068][^\u2069]*\u2069/g,w=>'\uE000'+String.fromCharCode(0xE100+keep.push(w)-1));
     if(!latin.test(t)||/[\u0600-\u06FF]/.test(t))return x;
@@ -1320,7 +1320,7 @@ function openData(){
    '<p class="lbl" style="margin:14px 0 8px">app icon</p><div class="icons">'+['auto','ink','soft','white','gold','ocean'].map(k=>{const c=ICONS[k];return '<button data-act="icon" data-i="'+k+'" class="ico'+(ip===k?' on':'')+(c?'':' auto')+'" aria-label="'+esc(tr({auto:'Match the look',ink:'Ink',soft:'Soft',white:'White',gold:'Gold',ocean:'Ocean'}[k]))+'"'+(c?' style="--b:'+c[0]+';--f:'+c[1]+';--g:'+c[2]+'"':'')+'><i></i><em></em></button>'}).join('')+'</div>'+
    '<p class="small muted" style="margin:8px 0 0">The first one follows light and dark. The top-bar logo changes now.</p>'+
    '<p class="small muted" id="iconNote" hidden style="margin:6px 0 0">Save a backup before changing your Home Screen icon. Removing RAFIQ from the Home Screen deletes the numbers saved in it. Then open RAFIQ in Safari, tap Share, Add to Home Screen, and restore your backup.</p></section>';
-  h+='<section class="card"><h3>service<span class="dotend">.</span></h3><div class="kv"><span>App</span><span>RAFIQ by OOS · '+VERSION+'</span></div><div class="kv"><span>Where data lives</span><span>This iPhone only</span></div><div class="kv"><span>Storage</span><span id="persist">checking…</span></div><div class="kv"><span>Made by</span><span>OOS</span></div>'+
+  h+='<section class="card"><h3>service<span class="dotend">.</span></h3><div class="kv"><span>App</span><span>RAFIQ · '+VERSION+'</span></div><div class="kv"><span>Where data lives</span><span>This iPhone only</span></div><div class="kv"><span>Storage</span><span id="persist">checking…</span></div><div class="kv"><span>Made by</span><span>OOS</span></div>'+
    '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="rerun">Run setup again</button><button class="btn sm danger" data-act="startOver">Start over</button></div></section>';
   openSheet('my data',h,()=>{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{const e=$('#persist');if(e)e.textContent=p?'Protected':'Normal (back up weekly)'});else{const e=$('#persist');if(e)e.textContent='Normal (back up weekly)'}});
 }
@@ -1487,7 +1487,7 @@ function promptText(){
   L.push('ROLE','You are a calm, practical personal money coach. Use plain English, short sentences, no jargon. Currency: JOD (Jordanian dinar).','');
   L.push('TASK',G[PR.goal]+(PR.q?' My question: '+PR.q:''),'');
   if(PR.goal==='github'){
-    L.push('ABOUT THE APP','- RAFIQ by OOS: a one-file offline iPhone web app (PWA) on GitHub Pages, in a sub-folder.','- Files: index.html (all HTML, CSS and JS inline, no frameworks, no CDN, no build step), sw.js (network-first, cache fallback; bump the CACHE name every release), manifest.webmanifest, icons 180/192/512.',
+    L.push('ABOUT THE APP','- RAFIQ: a one-file offline iPhone web app (PWA) on GitHub Pages, in a sub-folder.','- Files: index.html (all HTML, CSS and JS inline, no frameworks, no CDN, no build step), sw.js (network-first, cache fallback; bump the CACHE name every release), manifest.webmanifest, icons 180/192/512.',
       '- Storage: localStorage keys rafiq.v7 (data), rafiq.meta7 (UI state), rafiq.theme, rafiq.lock, rafiq.hide.','- Backup: JSON file (encrypted when a password is set) RAFIQ-backup-YYYY-MM-DD.json, schemaVersion 2, merge = newest u wins per id.',
       '- The repo is public: never put real money figures, names or secrets in the code.','- I am not technical. Give click-by-click steps I can do on my iPhone in Safari on github.com.','- Change only what I ask, one change at a time. Test first in the /next/ folder.','');
   }

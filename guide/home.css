@@ -25,7 +25,7 @@ h1 i,h2 i,h3 i,.slogan i{font-style:normal;color:var(--gold)}
 .brand{display:flex;align-items:center;gap:9px;margin-inline-end:auto}
 .brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 .nm{font:700 15px 'Unbounded',sans-serif;letter-spacing:.05em}
-.byo{font-size:11px;opacity:.6}
+
 .lang{display:inline-flex;background:rgba(127,127,127,.16);border-radius:99px;padding:3px}
 .lang a{font-size:13px;padding:6px 13px;border-radius:99px;opacity:.7;transition:background .25s,color .25s,opacity .25s}
 .lang a[aria-current]{background:#fff;color:var(--ink);opacity:1;box-shadow:0 1px 3px rgba(17,18,20,.14)}
@@ -228,7 +228,7 @@ html.vlock{overflow:hidden}
   .wrap{padding:0 18px}
   .sin{padding-top:calc(var(--hd) + 18px);padding-bottom:18px}
   .top-in{gap:10px}
-  .nm,.byo{display:none}
+  .nm{display:none}
   .lg{display:none}.sh{display:inline}
   .lang a{font-size:12px;padding:5px 10px}
   .s1 h1{font-size:clamp(26px,8.1vw,40px)}

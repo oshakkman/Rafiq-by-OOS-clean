@@ -39,7 +39,7 @@ T = {
   lang='en', dir='ltr', priv='../privacy/',
   title='RAFIQ · One number a day, and a coach for the rest',
   desc='RAFIQ is a free money coach on your phone. One safe number to spend each day, smart next steps, and a ready prompt for any AI.',
-  langs=('English', 'العربية'), privacy='Privacy policy', privS='Privacy', open='Get RAFIQ', openS='Get it', by='by OOS',
+  langs=('English', 'العربية'), privacy='Privacy policy', privS='Privacy', open='Get RAFIQ', openS='Get it',
   l1='What it is', h1='One number a day.', kick='Smart next steps. A ready prompt for any AI.',
   feats=[('free', 'Free', 'No sign-up'), ('smart', 'Smart', 'Tips and AI prompts'), ('lock', 'Private', 'Stays on your phone')],
   more='See what you get',
@@ -61,7 +61,7 @@ T = {
   lang='ar', dir='rtl', priv='../privacy/ar.html',
   title='RAFIQ · رقم واحد كل يوم، ومدرّب للباقي',
   desc='RAFIQ مدرّب مصاري مجاني على تلفونكم. رقم واحد آمن تصرفوه كل يوم، خطوات ذكية، وبرومبت جاهز لأي ذكاء اصطناعي.',
-  langs=('English', 'العربية'), privacy='سياسة الخصوصية', privS='الخصوصية', open='خدوا RAFIQ', openS='خدوه', by='من OOS',
+  langs=('English', 'العربية'), privacy='سياسة الخصوصية', privS='الخصوصية', open='خدوا RAFIQ', openS='خدوه',
   l1='شو هو', h1='رقم واحد كل يوم.', kick='خطوات ذكية، وبرومبت جاهز لأي ذكاء اصطناعي.',
   feats=[('free', 'مجاني', 'بدون تسجيل'), ('smart', 'ذكي', 'نصايح وبرومبت للـ AI'), ('lock', 'خاص', 'بيضل على تلفونكم')],
   more='شوفوا شو بتاخدوا',
@@ -134,7 +134,7 @@ def page(t):
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#what" aria-label="RAFIQ"><img src="img/mark.png" alt="" width="30" height="30"><span class="nm" dir="ltr">RAFIQ</span><span class="byo">{t['by']}</span></a>
+    <a class="brand" href="#what" aria-label="RAFIQ"><img src="img/mark.png" alt="" width="30" height="30"><span class="nm" dir="ltr">RAFIQ</span></a>
     <span class="lang">{lang_sw}</span>
     <a class="priv" href="{t['priv']}"><span class="lg">{t['privacy']}</span><span class="sh">{t['privS']}</span></a>
     <a class="btn sm" href="{APP}"><span class="lg">{t['open']}</span><span class="sh">{t['openS']}</span></a>

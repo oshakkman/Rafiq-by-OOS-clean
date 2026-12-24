@@ -1,4 +1,4 @@
-# RAFIQ by OOS
+# RAFIQ
 
 A personal money coach that lives on your phone. It tells you how much you can safely spend today so your salary lasts until payday. English and Arabic, free, no sign-up.
 

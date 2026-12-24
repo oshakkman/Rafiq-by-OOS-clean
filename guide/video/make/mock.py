@@ -127,7 +127,7 @@ SAFARI_SHARE = (369, 1500)
 def share_sheet(hl=False):
     im, d = sheet(safari(), 470)
     im.paste(mark(86), (34, 512), mark(86))
-    d.text((140, 520), 'RAFIQ by OOS', font=F(32, 600), fill=WHITE)
+    d.text((140, 520), 'RAFIQ', font=F(32, 600), fill=WHITE)
     d.text((140, 562), 'oshakkman.github.io', font=F(26), fill=GREY)
     d.ellipse((650, 528, 704, 582), fill=CELL)
     d.line([(667, 545), (687, 565)], fill=GREY, width=4)
