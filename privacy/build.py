@@ -52,7 +52,7 @@ T={
   ('تواصل','<p>RAFIQ by OOS. احكوا معنا من <a href="https://oshakkman.github.io/ar/#talk">نموذج التواصل</a> على موقع OOS. لو سمحتوا ما تبعثوا أرقام مصاريكم. اللي بتكتبوه بالنموذج بيوصل لـ OOS، وهو منفصل عن التطبيق.</p>')])}
 def page(k):
     t=T[k]
-    redirect="if(!/index\\.html$/.test(location.pathname)&&(s==='ar'||(!s&&/^ar/i.test(navigator.language||''))))location.replace('ar.html');" if k=='en' else ""
+    redirect="if(!/index(\\.html)?$/.test(location.pathname)&&(s==='ar'||(!s&&/^ar/i.test(navigator.language||''))))location.replace('ar.html');" if k=='en' else ""
     head=f"""<!DOCTYPE html>
 <html lang="{t['lang']}" dir="{t['dir']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{t['title']}</title><meta name="theme-color" content="#111214">

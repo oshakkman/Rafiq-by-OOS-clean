@@ -90,7 +90,7 @@ def page(t):
     ar = t['lang'] == 'ar'
     me = t['lang']
     redirect = ("" if ar
-                else "if(!/index\\.html$/.test(location.pathname)&&(s==='ar'||(!s&&/^ar/i.test(navigator.language||''))))location.replace('ar.html');")
+                else "if(!/index(\\.html)?$/.test(location.pathname)&&(s==='ar'||(!s&&/^ar/i.test(navigator.language||''))))location.replace('ar.html');")
     arw = f'<span class="arw" aria-hidden="true">{ICON["arrow"]}</span>'
     cur = ' aria-current="page"'
     en_cur, ar_cur = ('', cur) if ar else (cur, '')
