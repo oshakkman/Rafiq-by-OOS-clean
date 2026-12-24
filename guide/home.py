@@ -11,7 +11,7 @@ import hashlib, pathlib, re
 HERE = pathlib.Path(__file__).parent
 V = lambda f: hashlib.md5((HERE / f).read_bytes()).hexdigest()[:8]
 APP = '../next/'
-SITE = 'https://oshakkman.github.io/Rafiq/'
+SITE = 'https://oshakkman.github.io/rafiq/'
 FONTS = ('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600'
          '&family=Alexandria:wght@600;700;800&display=swap')
 
@@ -90,7 +90,7 @@ def page(t):
     ar = t['lang'] == 'ar'
     me = t['lang']
     redirect = ("" if ar
-                else "if(s==='ar'||(!s&&/^ar/i.test(navigator.language||'')))location.replace('ar.html');")
+                else "if(!/index\\.html$/.test(location.pathname)&&(s==='ar'||(!s&&/^ar/i.test(navigator.language||''))))location.replace('ar.html');")
     arw = f'<span class="arw" aria-hidden="true">{ICON["arrow"]}</span>'
     cur = ' aria-current="page"'
     en_cur, ar_cur = ('', cur) if ar else (cur, '')

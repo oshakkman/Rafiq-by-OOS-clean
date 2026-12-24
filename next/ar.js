@@ -84,5 +84,5 @@ window.RAFIQ_AR={
 /* days */
 "Sun":"الأحد","Mon":"الاثنين","Tue":"الثلاثاء","Wed":"الأربعاء","Thu":"الخميس","Fri":"الجمعة","Sat":"السبت",
 /* app icon */
-"app icon":"أيقونة التطبيق","Match the look":"زي الشكل","Ink":"حبر","Soft":"فاتح","White":"أبيض","Gold":"ذهبي","Ocean":"أزرق","The first one follows light and dark. The top-bar logo changes now.":"الأولى بتمشي مع الفاتح والغامق. الشعار فوق بيتغيّر هلأ.","Your Home Screen icon changes when you add RAFIQ again: remove it from the Home Screen, open it in Safari, then Share, Add to Home Screen.":"أيقونة الشاشة الرئيسية بتتغيّر لما تضيفوا RAFIQ من جديد: شيلوه عن الشاشة الرئيسية، افتحوه بالمتصفح، وبعدين مشاركة و«إضافة إلى الشاشة الرئيسية»."
+"app icon":"أيقونة التطبيق","Match the look":"زي الشكل","Ink":"حبر","Soft":"فاتح","White":"أبيض","Gold":"ذهبي","Ocean":"أزرق","The first one follows light and dark. The top-bar logo changes now.":"الأولى بتمشي مع الفاتح والغامق. الشعار فوق بيتغيّر هلأ.","Save a backup before changing your Home Screen icon. Removing RAFIQ from the Home Screen deletes the numbers saved in it. Then open RAFIQ in Safari, tap Share, Add to Home Screen, and restore your backup.":"احفظوا نسخة احتياطية قبل ما تغيّروا أيقونة الشاشة الرئيسية. إذا شلتوا RAFIQ عن الشاشة الرئيسية، بتنمسح الأرقام المحفوظة فيه. بعدها افتحوا RAFIQ بالمتصفح، اكبسوا مشاركة و«إضافة إلى الشاشة الرئيسية»، واسترجعوا النسخة."
 };

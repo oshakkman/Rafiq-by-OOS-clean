@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.expanduser('~/.fonts')
 W, H = 1920, 1080
 INK, GOLD, CREAM, MUTE, LINE = (17, 18, 20), (226, 168, 17), (244, 242, 237), (150, 150, 152), (44, 45, 48)
-APP = 'oshakkman.github.io/Rafiq/next/'
+APP = 'oshakkman.github.io/rafiq/next/'
 
 EN = [
  ('Meet RAFIQ', 'Your money coach. Tell it your cash, salary, bills and debts once.'),
